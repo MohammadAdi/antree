@@ -1,6 +1,6 @@
 ---
 name: deployment
-description: Design or verify approved Antree CI, Compose, VPS delivery, or recovery.
+description: Design or verify approved Antree Vercel previews, CI, Compose, production delivery, or recovery.
 ---
 
 # Deployment
@@ -9,12 +9,12 @@ Read the repository's `AGENTS.md` and docs/architecture/technical-architecture.m
 
 ## Procedure
 
-Inventory recurring costs, deployment dependencies, and secrets. Define GitHub Actions checks, health probes, Compose startup, migration order, backup restoration, and rollout recovery. Record staging or local evidence before a production change.
+For the prototype, follow docs/engineering/development-and-deployment.md and verify GitHub-connected Vercel previews with synthetic data. For later production delivery, inventory recurring costs, dependencies, and secrets. Define CI checks, health probes, Compose startup, migration order, backup restoration, and rollout recovery.
 
 ## Constraints
 
-Keep estimated initial costs below IDR 500,000/month. Require human approval for spending and production deployment. Use least-privilege credentials and keep PostgreSQL access private.
+Keep estimated initial costs below IDR 500,000/month. Defer VPS provisioning through the prototype phase. Require human approval for spending and production deployment. Use least-privilege credentials and keep PostgreSQL access private.
 
 ## Validation
 
-Verify build and configuration checks, health, backups and restoration, failure recovery, and actual monthly cost assumptions before release.
+Verify that a prototype PR update produces a new preview and that no live data is exposed. Before a production release, verify build and configuration checks, health, restoration, failure recovery, and current cost estimates.

@@ -2,9 +2,11 @@
 
 ## Confirmed constraints
 
-Use .NET 10 ASP.NET Core controllers, a lightweight Clean Architecture modular monolith, MediatR CQRS, FluentValidation, EF Core, PostgreSQL with snake_case names, and SignalR. Apply repositories where justified. The web app uses Next.js App Router, TypeScript, and Tailwind CSS. Plan Docker Compose, GitHub Actions, and a low-cost VPS within the initial budget.
+Prototype with Next.js App Router, TypeScript, Tailwind CSS, and replaceable mock API adapters. Use GitHub-connected Vercel previews and keep the frontend portable to Docker. See the [development and deployment strategy](../engineering/development-and-deployment.md).
 
-## Proposed deployment and boundaries
+After approval of the prototype and business requirements, implement .NET 10 ASP.NET Core controllers, a lightweight Clean Architecture modular monolith, MediatR CQRS, FluentValidation, EF Core, PostgreSQL with snake_case names, and SignalR. Apply repositories where justified.
+
+## Proposed production deployment and boundaries
 
 ```mermaid
 flowchart LR
@@ -20,7 +22,7 @@ flowchart LR
 
 Candidate module boundaries are Tenancy and Access, Queue and Workflow, Reporting, and Subscriptions. Queue and Workflow owns ticket state and stage progression. Controllers call application use cases, which apply policy and delegate invariants to the domain. Infrastructure provides persistence and committed-state notifications. For reconnects, favor an authorized snapshot followed by scoped updates.
 
-A single VPS and PostgreSQL instance are cost-control candidates. Document expected load, backups and recovery, failure tolerance, monthly costs including storage, and upgrade triggers before approval.
+A single VPS and PostgreSQL instance are post-prototype production candidates. Document expected load, backups and recovery, failure tolerance, monthly costs including storage, and upgrade triggers before approval.
 
 ## Architecture template
 

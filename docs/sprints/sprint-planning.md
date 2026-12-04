@@ -8,4 +8,4 @@
 - **Risks and decisions** Record blockers, owner, due date, and scope or cost impact.
 - **Review and follow-up** Link demos, results, open work, and retrospective actions.
 
-The first implementation sprint requires the Product Owner approval recorded in the [initialization checklist](../engineering/initialization.md).
+The first development sprint covers frontend prototyping and requires Product Owner authorization. Backend sprint planning follows the approved frontend prototype and business requirements. Record the approvals in the [initialization checklist](../engineering/initialization.md).

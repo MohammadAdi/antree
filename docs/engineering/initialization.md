@@ -5,8 +5,9 @@
 - [x] Add canonical instructions, seven roles, eleven skills, and indexed templates.
 - [x] Prepare and validate the local review changes.
 - [ ] Repository owner establishes or authorizes a GitHub PR base.
-- [ ] Product Owner approves the foundation and authorizes application development.
-- [ ] Resolve decisions needed by the first implementation slice.
+- [ ] Product Owner approves the foundation and authorizes frontend prototyping.
+- [ ] Agree on the pilot journey and the Vercel account and plan for GitHub-connected previews.
+- [ ] Product Owner approves the frontend prototype and business requirements before backend implementation.
 
 ## Recommended repository layout
 
@@ -25,10 +26,10 @@ docs/
   sprints/
 ```
 
-Proposed after implementation approval: `src/backend/` for the API, `src/frontend/` for the Next.js app, `tests/` for backend and cross-system coverage, `infra/` for Compose and deployment assets, and `.github/workflows/` for CI. Create paths as approved work needs them.
+Proposed after the Product Owner authorizes prototyping: `src/frontend/` for the Next.js app. Once backend implementation is approved, add `src/backend/` for the API and `tests/` for backend and cross-system coverage. Add `infra/` for Compose and deployment assets and `.github/workflows/` for CI as approved work needs them.
 
 ## Recommended next phase
 
-Run a Product Owner discovery and design review. Select the pilot segment and branch workflow, confirm authorization, QR privacy, queue policies, and launch subscription requirements, and approve acceptance criteria and an itemized infrastructure estimate.
+Select a pilot segment, branch workflow, and prototype acceptance criteria at a Product Owner discovery and design review.
 
-After implementation approval, deliver a thin slice with one branch, QR signup, operator call and completion, and scoped live status. Demonstrate isolation with two tenants and concurrent call requests in PostgreSQL. Sequence multi-stage behavior and automatic dispatch through the same engine.
+Once prototyping is authorized, validate QR check-in, operator call and completion, and queue status on Vercel previews using mock adapters. Review feedback and settle authorization, QR privacy, queue rules, and launch subscription requirements before approving the backend. See the [development and deployment strategy](development-and-deployment.md).

@@ -11,7 +11,8 @@
 - Keep initial recurring infrastructure below IDR 500,000/month. Favor self-service onboarding, affordable subscriptions, and low operating effort as adoption grows from small businesses to enterprises.
 - Use one queue engine across industries. A single-stage queue is a one-stage workflow. Support sequential stages and manual or automatic dispatch. Follow the approved MVP scope.
 - Use .NET 10 ASP.NET Core controller APIs, a lightweight modular monolith with Clean Architecture, CQRS with MediatR, FluentValidation, EF Core, PostgreSQL with snake_case names, and SignalR. Use repositories where domain persistence benefits from a boundary. Keep domain rules independent of HTTP and storage.
-- Use Next.js App Router, TypeScript, and Tailwind CSS. Plan Docker Compose, GitHub Actions, and low-cost VPS deployment.
+- Develop frontend first after initialization approval. Use Next.js App Router, TypeScript, Tailwind CSS, mock data, and replaceable API adapters. Validate business flows and UX using automatic GitHub-connected Vercel previews.
+- Keep production business logic in the later .NET API. Keep the frontend portable to Docker and avoid unnecessary vendor-specific dependencies. Defer VPS provisioning through the prototype phase. Follow the [development and deployment strategy](docs/engineering/development-and-deployment.md).
 
 ## Development workflow and coding standards
 
@@ -24,5 +25,5 @@
 ## Collaboration and approval
 
 - The orchestrator owns integration. When delegation is authorized, give specialists a revision, exclusive write scope, acceptance criteria, and required reading. Specialists return changes, verification evidence, and open decisions.
-- Obtain Product Owner approval before application development or changes to requirements, business rules, or MVP scope. Obtain appropriate human approval for paid services, production deployments, destructive operations, and changes to accepted architecture or security decisions.
+- Obtain Product Owner approval before frontend prototyping or changes to requirements, business rules, or MVP scope. Backend implementation requires approval of both the frontend prototype and business requirements. Obtain appropriate human approval for paid services, production deployments, destructive operations, and changes to accepted architecture or security decisions.
 - Foundation work covers documentation, role profiles, and skills. Application code, framework scaffolding, migrations, infrastructure provisioning, and direct pushes to main are outside this phase. Wait for Product Owner approval before implementation.

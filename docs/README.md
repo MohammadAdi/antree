@@ -8,6 +8,6 @@
 | Product | [Product requirements](product/product-requirements.md), [MVP scope](product/mvp-scope.md), [backlog](product/product-backlog.md) |
 | Architecture | [Domain model](architecture/domain-model.md), [technical architecture](architecture/technical-architecture.md) |
 | Design | [Design workspace](design/README.md) |
-| Engineering | [Repository audit](engineering/repository-audit.md), [initialization checklist](engineering/initialization.md), [AI team and skills](engineering/ai-team.md), [Definition of Done](engineering/definition-of-done.md) |
+| Engineering | [Repository audit](engineering/repository-audit.md), [initialization checklist](engineering/initialization.md), [development and deployment strategy](engineering/development-and-deployment.md), [AI team and skills](engineering/ai-team.md), [Definition of Done](engineering/definition-of-done.md) |
 | Decisions | [Decision index](decisions/README.md), [ADR template](decisions/adr-template.md) |
 | Sprints | [Sprint planning](sprints/sprint-planning.md) |
