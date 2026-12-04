@@ -4,7 +4,7 @@
 - [x] Capture confirmed constraints and MVP exclusions.
 - [x] Add canonical instructions, seven roles, eleven skills, and indexed templates.
 - [x] Prepare and validate the local review changes.
-- [ ] Repository owner establishes or authorizes a GitHub PR base.
+- [x] Repository owner establishes the GitHub PR base on `main`.
 - [ ] Product Owner approves the foundation and authorizes frontend prototyping.
 - [ ] Agree on the pilot journey and the Vercel account and plan for GitHub-connected previews.
 - [ ] Product Owner approves the frontend prototype and business requirements before backend implementation.
