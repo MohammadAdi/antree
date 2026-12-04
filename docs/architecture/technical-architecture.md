@@ -1,0 +1,31 @@
+# Technical architecture template
+
+## Confirmed constraints
+
+Prototype with Next.js App Router, TypeScript, Tailwind CSS, and replaceable mock API adapters. Use GitHub-connected Vercel previews and keep the frontend portable to Docker. See the [development and deployment strategy](../engineering/development-and-deployment.md).
+
+After approval of the prototype and business requirements, implement .NET 10 ASP.NET Core controllers, a lightweight Clean Architecture modular monolith, MediatR CQRS, FluentValidation, EF Core, PostgreSQL with snake_case names, and SignalR. Apply repositories where justified.
+
+## Proposed production deployment and boundaries
+
+```mermaid
+flowchart LR
+    Client["Customer, operator, admin, display"] --> Web["Next.js web app"]
+    Client -->|"Scoped API and SignalR"| API
+    Web -->|"Server-side requests where needed"| API
+    subgraph VPS["Single VPS candidate"]
+        Web
+        API["ASP.NET Core modular monolith"]
+        API --> DB[("PostgreSQL")]
+    end
+```
+
+Candidate module boundaries are Tenancy and Access, Queue and Workflow, Reporting, and Subscriptions. Queue and Workflow owns ticket state and stage progression. Controllers call application use cases, which apply policy and delegate invariants to the domain. Infrastructure provides persistence and committed-state notifications. For reconnects, favor an authorized snapshot followed by scoped updates.
+
+A single VPS and PostgreSQL instance are post-prototype production candidates. Document expected load, backups and recovery, failure tolerance, monthly costs including storage, and upgrade triggers before approval.
+
+## Architecture template
+
+For each revision record goals, approved constraints, diagrams, module boundaries and dependencies, public interfaces, data ownership, isolation approach, concurrency and delivery guarantees, security controls, operational targets, cost assumptions, and ADR links.
+
+Pending decisions include identity provider and authorization matrix, tenant storage and isolation strategy, dispatch concurrency and notification reliability, hosting and backup targets, and approved dependency distribution terms or costs.
