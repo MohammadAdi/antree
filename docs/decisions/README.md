@@ -5,6 +5,7 @@ The initialization brief supplies the confirmed product and stack constraints. A
 | Decision to resolve | Status | Owner |
 | --- | --- | --- |
 | [ADR 001 · Backend Onion Architecture](001-backend-onion-architecture.md) | Accepted | Product Owner |
+| [ADR 002 · Frontend Clean Architecture](002-frontend-clean-architecture.md) | Accepted | Product Owner |
 | Tenant data isolation, identity, and branch authorization | Pending | Principal Engineer and Product Owner |
 | Dispatch concurrency and SignalR consistency | Pending | Principal Engineer |
 | Hosting, backup, restore, and cost envelope | Pending | DevOps Engineer and Product Owner |

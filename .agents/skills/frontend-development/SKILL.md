@@ -9,7 +9,7 @@ Read the repository's `AGENTS.md`, docs/design/README.md, and the applicable pro
 
 ## Procedure
 
-Map route and component boundaries. During prototyping, place typed queue operations and simulated status updates behind mock adapters and use synthetic fixtures. After backend approval, connect real adapters behind the same interface and refresh the authoritative snapshot when subscription continuity is lost. Represent loading, failures, stale data, and reconnects in both phases.
+Map route and component boundaries using [ADR 002](../../../docs/decisions/002-frontend-clean-architecture.md). Keep role-specific ports in Application and adapters in Infrastructure. Select adapters at the App Router entry point. During prototyping, place typed queue operations and simulated status updates behind mock adapters and use synthetic fixtures. After backend approval, connect real adapters behind the same interface and refresh the authoritative snapshot when subscription continuity is lost. Represent loading, failures, stale data, and reconnects in both phases.
 
 ## Constraints
 

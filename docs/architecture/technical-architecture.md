@@ -2,7 +2,7 @@
 
 ## Confirmed constraints
 
-Prototype with Next.js App Router, TypeScript, Tailwind CSS, and replaceable mock API adapters. Use GitHub-connected Vercel previews and keep the frontend portable to Docker. See the [development and deployment strategy](../engineering/development-and-deployment.md).
+The Next.js App Router frontend uses TypeScript, Tailwind CSS, and feature-oriented Clean Architecture with replaceable adapters. See [ADR 002](../decisions/002-frontend-clean-architecture.md). Use GitHub-connected Vercel previews and keep the frontend portable to Docker. See the [development and deployment strategy](../engineering/development-and-deployment.md).
 
 The backend uses .NET 10 ASP.NET Core Controllers, MediatR CQRS, FluentValidation, EF Core Code First, PostgreSQL with snake_case names, and SignalR. [ADR 001](../decisions/001-backend-onion-architecture.md) defines the four Onion Architecture projects and their dependency direction.
 
