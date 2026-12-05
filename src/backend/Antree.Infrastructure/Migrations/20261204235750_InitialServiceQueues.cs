@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Antree.Api.Infrastructure.Migrations
+namespace Antree.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class InitialServiceQueues : Migration

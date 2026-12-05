@@ -1,7 +1,4 @@
-using Antree.Api.Domain;
-using Microsoft.EntityFrameworkCore;
-
-namespace Antree.Api.Infrastructure;
+namespace Antree.Infrastructure;
 
 public sealed class QueueDb(DbContextOptions<QueueDb> options) : DbContext(options)
 {

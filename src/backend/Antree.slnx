@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Antree.Domain/Antree.Domain.csproj" />
+  <Project Path="Antree.Application/Antree.Application.csproj" />
+  <Project Path="Antree.Infrastructure/Antree.Infrastructure.csproj" />
+  <Project Path="Antree.Api/Antree.Api.csproj" />
+</Solution>

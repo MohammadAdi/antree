@@ -1,6 +1,12 @@
-namespace Antree.Api.Domain;
+namespace Antree.Domain;
 
 public sealed record QueueScope(Guid TenantId, Guid BranchId);
+
+public interface IBranchScopedEntity
+{
+    Guid TenantId { get; }
+    Guid BranchId { get; }
+}
 
 public sealed class Branch
 {
@@ -9,7 +15,7 @@ public sealed class Branch
     public required string Name { get; init; }
 }
 
-public sealed class ServiceQueue
+public sealed class ServiceQueue : IBranchScopedEntity
 {
     public Guid TenantId { get; init; }
     public Guid BranchId { get; init; }
@@ -26,7 +32,7 @@ public sealed class ServiceQueue
     }
 }
 
-public sealed class Counter
+public sealed class Counter : IBranchScopedEntity
 {
     public Guid TenantId { get; init; }
     public Guid BranchId { get; init; }
@@ -37,7 +43,7 @@ public sealed class Counter
 
 public enum TicketStatus { Waiting, Called, Completed }
 
-public sealed class Ticket
+public sealed class Ticket : IBranchScopedEntity
 {
     private Ticket() { }
 

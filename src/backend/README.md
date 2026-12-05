@@ -2,6 +2,19 @@
 
 This slice implements [BR-006 through BR-008](../../docs/business/business-rules.md) using ASP.NET Core controllers, MediatR, FluentValidation, EF Core with PostgreSQL, and SignalR. The web prototype remains on its mock adapter.
 
+## Solution layout
+
+Build with `dotnet build src/backend/Antree.slnx`.
+
+| Project | Owns |
+| --- | --- |
+| `Antree.Domain` | Queue entities and invariants |
+| `Antree.Application` | CQRS, contracts, validators, and queue services |
+| `Antree.Infrastructure` | Scoped SQL repositories, EF Core model, and migrations |
+| `Antree.Api` | Controllers, authentication, SignalR, and dependency registration |
+
+See [ADR 001](../../docs/decisions/001-backend-onion-architecture.md) for dependency direction and the MediatR license decision.
+
 ## Local development
 
 Use .NET SDK 10, PostgreSQL 17, and the EF Core 10 CLI. Create an empty local database and set `ConnectionStrings__Queue` to its Npgsql connection string. Keep credentials outside tracked files.
@@ -9,11 +22,13 @@ Use .NET SDK 10, PostgreSQL 17, and the EF Core 10 CLI. Create an empty local da
 From the repository root, apply the migration and start the API.
 
 ```sh
-dotnet ef database update --project src/backend/Antree.Api
+dotnet ef database update --project src/backend/Antree.Infrastructure --startup-project src/backend/Antree.Api
 ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/backend/Antree.Api --urls http://127.0.0.1:5080
 ```
 
 The migration defines the schema. Load [synthetic fixtures](../../tests/backend/seed.sql) into an empty migrated database with `psql -v ON_ERROR_STOP=1 -f tests/backend/seed.sql` for local review. Use a separate database for actual customer data.
+
+For future Code First changes, use `dotnet ef migrations add <Name> --project src/backend/Antree.Infrastructure --startup-project src/backend/Antree.Api --output-dir Migrations`. Review generated SQL before applying it to a shared database.
 
 Each local operator grant takes four environment variables. Use `Pilot__Operators__0__TenantId`, `Pilot__Operators__0__BranchId`, `Pilot__Operators__0__CounterId`, and `Pilot__Operators__0__Key`. Generate an independent high-entropy key of at least 32 characters per operator. Increment the array index for each additional operator. This development-only scheme fails closed outside `Development`. Production needs a reviewed identity provider and operator permission model before exposure.
 
