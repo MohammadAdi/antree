@@ -7,6 +7,7 @@ Use Node.js 22 or later. From `src/frontend`, run `npm ci` and `npm run dev`. Ru
 | `/` | Operator calls and completes tickets. The page also shows a QR code for registration. |
 | `/ambil` | Customer selects a service when several are available, takes a number, and sees the destination when called. |
 | `/layar` | Public display shows the active ticket numbers and their destinations. |
+| `/admin` | Staff sign-in, verified branch context, and sign-out. The default preview offers a synthetic Branch Admin demo. |
 
 ## Feature boundaries
 
@@ -17,6 +18,18 @@ Use Node.js 22 or later. From `src/frontend`, run `npm ci` and `npm run dev`. Ru
 With no queue environment variables, Antree uses synthetic data. Open the routes in tabs of the same browser profile on the same origin to share ticket state. A different device or browser profile has a separate demo. The demo starts with a ticket at the counter and three waiting tickets.
 
 For Vercel, use `src/frontend` as the project root and the Next.js preset. Leave the pilot API variables unset for mock previews.
+
+## Staff sign-in
+
+Open `/admin` and select **Masuk sebagai admin demo** on the default preview. This session stays in the browser tab and uses synthetic branch context.
+
+For actual local sign-in, apply the [backend migrations and provision an admin](../backend/README.md). Set the server-side `ANTREE_STAFF_API_ORIGIN` variable before running or building Next.js. For the API running on local port 5080, use:
+
+```sh
+ANTREE_STAFF_API_ORIGIN=http://127.0.0.1:5080 npm run dev
+```
+
+Open `/admin` and enter the provisioned email and password. Next.js forwards the four `/api/staff/` routes. The browser uses same-origin cookies and the backend issues and checks antiforgery tokens, authenticates accounts, and revokes sessions. Keep passwords out of frontend environment variables and source control. Hosted staff access requires an approved HTTPS topology.
 
 ## Local API mode
 

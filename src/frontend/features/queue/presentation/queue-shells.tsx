@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, CircleHelp, LayoutDashboard, MapPin, Monitor, Ticket as TicketIcon } from "lucide-react";
+import { ArrowLeft, Building2, CircleHelp, LayoutDashboard, MapPin, Monitor, Ticket as TicketIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 export function Brand({ light = false }: { light?: boolean }) {
@@ -16,6 +16,7 @@ function Sidebar({ demo }: { demo: boolean }) {
     { href: "/", label: "Dasbor antrean", icon: LayoutDashboard },
     { href: "/ambil", label: "Ambil antrean", icon: TicketIcon },
     { href: "/layar", label: "Layar antrean", icon: Monitor },
+    { href: "/admin", label: "Admin Cabang", icon: Building2 },
   ];
   return (
     <aside className="sidebar">
