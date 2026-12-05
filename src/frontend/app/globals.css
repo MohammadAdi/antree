@@ -177,3 +177,15 @@ td { color: #485d56; }
 .operator-login { max-width: 440px; padding: 22px; }
 .operator-login p { font-size: 14px; color: var(--muted); margin: 8px 0 14px; }
 .operator-login button { justify-self: start; margin-top: 4px; }
+
+.staff-card { display: grid; gap: 14px; width: min(100%, 435px); margin: 16px auto; padding: clamp(20px, 6vw, 36px); }
+.staff-card .environment { justify-self: start; }
+.staff-card > p:not(.alert) { color: var(--muted); font-size: 14px; }
+.staff-card .alert { margin-bottom: 0; }
+.staff-card .button, .staff-shell .public-header .button { min-height: 44px; }
+.staff-card .button { width: 100%; }
+.staff-form { display: grid; gap: 13px; }
+.staff-form .field { display: grid; gap: 6px; font-size: 13px; font-weight: 650; }
+.staff-form input { min-width: 0; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 16px; }
+.staff-branch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--teal); font-size: 13px; }
+.staff-branch span { color: var(--muted); }
