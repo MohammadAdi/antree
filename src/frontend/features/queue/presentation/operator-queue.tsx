@@ -83,9 +83,14 @@ function TicketList({ tickets }: { tickets: NonNullable<OperatorSnapshot["histor
 
 export function OperatorQueue({ clients }: { clients: QueueClients }) {
   const [key, setKey] = useState("");
+  const [counterId, setCounterId] = useState("");
   const demo = clients.mode === "demo";
-  const operator = useMemo(() => clients.operator(key), [clients, key]);
-  const enabled = demo || Boolean(key);
+  const { value: counters, error: counterError } = useQueueResource(
+    clients.demoCounters?.read ?? noDemoCounters, clients.demoCounters?.watch, demo,
+  );
+  const selectedCounter = counters?.find((counter) => counter.id === counterId) ?? counters?.[0];
+  const operator = useMemo(() => clients.operator(key, selectedCounter?.id), [clients, key, selectedCounter?.id]);
+  const enabled = demo ? Boolean(selectedCounter) : Boolean(key);
   const { value: snapshot, error, refresh } = useQueueResource(operator.read, operator.watch, enabled);
   const { busy, message, run } = useQueueAction(refresh);
 
@@ -93,6 +98,13 @@ export function OperatorQueue({ clients }: { clients: QueueClients }) {
     event.preventDefault();
     setKey(String(new FormData(event.currentTarget).get("operatorKey") ?? "").trim());
     event.currentTarget.reset();
+  }
+
+  if (demo && !selectedCounter) {
+    if (counterError) return <p className="alert" role="alert">Gagal memuat loket. Muat ulang untuk mencoba lagi.</p>;
+    return counters
+      ? <p className="empty-state">Belum ada loket. Tambahkan loket dari <Link href="/admin">Admin Cabang</Link>.</p>
+      : <p className="loading" role="status">Memuat loket…</p>;
   }
 
   if (!enabled || error instanceof QueueAccessError) {
@@ -119,6 +131,17 @@ export function OperatorQueue({ clients }: { clients: QueueClients }) {
   return (
     <>
       {errorMessage && <p className="alert" role="alert">{errorMessage}</p>}
+      {counters && counters.length > 1 && (
+        <div className="field">
+          <label htmlFor="demo-counter">Loket operator</label>
+          <select id="demo-counter" value={selectedCounter?.id} disabled={busy}
+            onChange={(event) => setCounterId(event.target.value)}>
+            {counters.map((counter) => (
+              <option key={counter.id} value={counter.id}>{counter.name} · {counter.serviceName}</option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="stats">
         <Stat label="Menunggu" value={waitingCount} icon={Clock3} tone="amber" />
         <Stat label="Sedang dilayani" value={current ? 1 : 0} icon={Users} tone="green" />
@@ -148,3 +171,5 @@ export function OperatorQueue({ clients }: { clients: QueueClients }) {
     </>
   );
 }
+
+async function noDemoCounters() { return []; }

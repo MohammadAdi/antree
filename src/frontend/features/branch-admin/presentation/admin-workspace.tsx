@@ -62,7 +62,7 @@ function Registration({ demo, session, canRegister }: { demo: boolean; session: 
           <div className={styles.qr}>
             {url && <QRCodeSVG value={url} size={148} marginSize={4} fgColor="#112b28" title="QR pendaftaran pelanggan" />}
           </div>
-          {demo && <p>QR ini membuka antrean simulasi. Pengaturan admin demo tersimpan terpisah.</p>}
+          {demo && <p>Buka tautan di profil browser yang sama untuk memakai layanan dan loket demo cabang ini.</p>}
           <label className={styles.field}>Tautan pendaftaran
             <input readOnly value={url} />
           </label>

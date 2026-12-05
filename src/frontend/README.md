@@ -17,7 +17,7 @@ Use Node.js 22 or later. From `src/frontend`, run `npm ci` and `npm run dev`. Ru
 
 ## Default mock mode
 
-With no queue environment variables, Antree uses synthetic data. Open the routes in tabs of the same browser profile on the same origin to share ticket state. A different device or browser profile has a separate demo. The demo starts with a ticket at the counter and three waiting tickets.
+With no queue environment variables, Antree uses synthetic data. Open the routes in tabs of the same browser profile on the same origin to share branch settings and ticket state. A different device or browser profile has a separate demo. Until an admin creates services, the demo uses a sample service with a ticket at the counter and three waiting tickets.
 
 For Vercel, use `src/frontend` as the project root and the Next.js preset. Leave the pilot API variables unset for mock previews.
 
@@ -37,7 +37,7 @@ Open `/admin` and enter the provisioned email and password. Next.js forwards the
 
 Start the API with a branch and a provisioned admin. Set both `ANTREE_STAFF_API_ORIGIN` and `NEXT_PUBLIC_ANTREE_API_URL` to that API. Add the frontend origin to the Development CORS settings. In `/admin`, create Customer Service (A) and Teller (B), add a counter for Teller, and invite an operator. Open the activation link in another browser profile, set a password, and sign in at `/operator`. Use the QR link in a customer profile, select Teller, and call the ticket from `/operator`. For the real-time wallboard, use `/layar` with the same `tenant` and `branch` query parameters as the QR link.
 
-The demo uses two independent datasets. Admin setup illustrates the forms with local browser storage. The QR and operator demo use the built-in queue fixtures.
+The demo uses the services created in Admin Cabang for QR registration. Customers pick a service when the branch has several and take a number directly when it has one. Operators select their configured counter in the demo dashboard. A counter calls only tickets waiting for its assigned service. The customer and display show the counter name after dispatch.
 
 ## Local API mode
 

@@ -2,7 +2,7 @@ import type { StaffAccess } from "../application/staff-access";
 import type { StaffSession } from "../domain/staff-session";
 
 const sessionKey = "antree:demo:staff";
-const session: StaffSession = {
+export const demoStaffSession: StaffSession = {
   id: "demo-admin",
   role: "branchAdmin",
   tenantId: "demo",
@@ -12,11 +12,11 @@ const session: StaffSession = {
 
 export const demoStaffAccess: StaffAccess = {
   async readSession() {
-    return sessionStorage.getItem(sessionKey) === "signed-in" ? session : null;
+    return sessionStorage.getItem(sessionKey) === "signed-in" ? demoStaffSession : null;
   },
   async signIn() {
     sessionStorage.setItem(sessionKey, "signed-in");
-    return session;
+    return demoStaffSession;
   },
   async signOut() {
     sessionStorage.removeItem(sessionKey);
