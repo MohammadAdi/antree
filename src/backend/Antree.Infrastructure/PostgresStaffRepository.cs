@@ -35,8 +35,8 @@ internal sealed class PostgresStaffRepository(QueueDb db) : ScopedRepository(db)
         (from session in Db.StaffSessions
          join account in Db.StaffAccounts on session.AccountId equals account.Id
          join branch in Db.Branches on new { account.TenantId, Id = account.BranchId } equals new { branch.TenantId, branch.Id }
-         where session.Id == sessionId && session.ExpiresAt > now
-         select new StaffContext(account.Id, account.Role, account.TenantId, account.BranchId, branch.Name))
+         where session.Id == sessionId && session.ExpiresAt > now && account.IsActive && session.SecurityVersion == account.SecurityVersion
+         select new StaffContext(account.Id, account.Role, account.TenantId, account.BranchId, branch.Name, account.CounterId))
         .SingleOrDefaultAsync(ct);
 
     public async Task DeleteSession(Guid sessionId, CancellationToken ct) =>

@@ -1,6 +1,6 @@
 # Antree queue API
 
-This slice implements [BR-006 through BR-008](../../docs/business/business-rules.md) using ASP.NET Core controllers, MediatR, FluentValidation, EF Core with PostgreSQL, and SignalR. The web prototype remains on its mock adapter.
+The queue API implements [BR-006 through BR-008](../../docs/business/business-rules.md) using ASP.NET Core controllers, MediatR, FluentValidation, EF Core with PostgreSQL, and SignalR. The Vercel preview uses synthetic data. Use the local API to exercise branch setup and real-time updates together.
 
 ## Solution layout
 
@@ -42,7 +42,7 @@ dotnet run --project src/backend/Antree.Api -- --provision-branch-admin
 
 The command refuses an invalid tenant and branch pairing or a duplicate email. It hashes the password with ASP.NET Core Identity's password hasher. Keep the bootstrap credential out of version control and shell history, and unset the environment variable after use.
 
-Use same-origin requests for the staff flow. The session cookie is HttpOnly, uses SameSite Strict, and requires HTTPS outside Development. The PostgreSQL session expires after eight hours. Sign-out deletes its server-side record. Public QR and display routes remain anonymous. Operator onboarding and counter assignments for signed-in staff are tracked in ANT-09.
+Use same-origin requests for the staff flow. The session cookie is HttpOnly, uses SameSite Strict, and requires HTTPS outside Development. The PostgreSQL session expires after eight hours. Sign-out deletes its server-side record. Public QR and display routes remain anonymous.
 
 | Route | Behavior |
 | --- | --- |
@@ -51,6 +51,23 @@ Use same-origin requests for the staff flow. The session cookie is HttpOnly, use
 | `GET /api/staff/me` | Returns the current staff ID, role, tenant, branch ID, and branch name. |
 | `POST /api/staff/sign-out` | Requires the session and `X-CSRF-TOKEN`. Revokes the session and returns `204`. |
 | `GET /api/tenants/{tenantId}/branches/{branchId}/admin/context` | Requires the Branch Admin role and both route IDs to match the authenticated scope. |
+
+### Branch setup and operator access
+
+Administrative routes use the branch from the authenticated session. All staff writes require `X-CSRF-TOKEN`. An operator can read and act at the assigned counter. The admin shares a single-use activation link privately. It expires after 24 hours, and the operator sets their own password.
+
+| Route | Behavior |
+| --- | --- |
+| `GET /api/staff/admin/configuration` | Returns services and counters for the Branch Admin's branch. |
+| `POST /api/staff/admin/services` | Creates a service given `name` and a branch-unique `prefix`. |
+| `POST /api/staff/admin/counters` | Creates a counter given `name` and a `serviceId` in the same branch. |
+| `GET /api/staff/admin/operators` | Lists operator emails, access states, and counter assignments. |
+| `POST /api/staff/admin/operators` | Accepts `email` and `counterId`. For an invitation, returns the activation token and expiry in this response. |
+| `DELETE /api/staff/admin/operators/{id}` | Revokes access and invalidates existing operator sessions. |
+| `POST /api/staff/activate` | Lets an invitee set a password with `token`, `password`, and an anonymous antiforgery token. |
+| `GET /api/staff/operator/counter` | Returns the signed-in operator's assigned counter and queue state. |
+| `POST /api/staff/operator/counter/call-next` | Calls the next ticket with an idempotent client `requestId`. |
+| `POST /api/staff/operator/counter/tickets/{ticketId}/complete` | Completes a ticket called by the assigned counter. |
 
 ## HTTP contract
 
@@ -79,3 +96,5 @@ Load the synthetic fixtures into a fresh database. Configure three operator gran
 With Node.js 22 or later, run `node tests/backend/realtime.mjs` after the HTTP integration check to verify SignalR group scope and recovery after reconnect.
 
 For the staff regression, use only a synthetic local database. Provision `admin@example.invalid` in the Menteng fixture branch through the bootstrap command. Load [staff_fixture.sql](../../tests/backend/staff_fixture.sql) to add the synthetic operator for the same branch. Both fixture accounts use the test password. Set `ANTREE_STAFF_TEST_PASSWORD` for the test process and run `python3 tests/backend/staff_access.py`. The test checks generic credential rejection, CSRF, tenant and branch scope, role enforcement, and server-side sign-out.
+
+For `python3 tests/backend/branch_admin.py`, use a separate, freshly migrated database. Load only the three branch rows at the start of `seed.sql`. Provision `admin@example.invalid` in Menteng and `other-admin@example.invalid` in Kemang with the same synthetic `ANTREE_STAFF_TEST_PASSWORD`. The test creates the services, counters, and operator accounts and checks activation, access revocation, concurrent calls, and branch isolation.

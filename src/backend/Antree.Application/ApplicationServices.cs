@@ -11,6 +11,8 @@ public static class ApplicationServices
         services.AddScoped<IValidator<RegisterTicket>, RegisterTicketValidator>();
         services.AddScoped<IValidator<CallNext>, CallNextValidator>();
         services.AddScoped<IValidator<SignInStaff>, SignInStaffValidator>();
+        services.AddScoped<IValidator<InviteOperator>, InviteOperatorValidator>();
+        services.AddScoped<IValidator<ActivateOperator>, ActivateOperatorValidator>();
         return services;
     }
 }

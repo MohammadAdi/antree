@@ -15,6 +15,12 @@
 - After prototype authorization and once a deployable frontend branch exists, connect the Antree GitHub repository to Vercel with repository-scoped access. Set the frontend root to the agreed project directory and verify a PR update triggers a fresh preview. Share only synthetic data. Confirm the account and applicable plan are suitable for the project before enabling previews, and obtain approval before incurring charges.
 - Keep Vercel-specific configuration at the deployment boundary. Use standard Node.js build and start behavior, document environment inputs, and keep the application compatible with Docker-based deployment. Initial prototyping calls for no VPS.
 
+## Sprint delivery
+
+The orchestrator coordinates approved backlog items on a shared sprint branch, runs the integrated checks, and presents one GitHub PR and one Vercel preview for that sprint. Group local changes before pushing the tested bundle. Keep follow-up fixes on the same branch and PR. Report results and any decisions the Product Owner needs to make in one sprint summary.
+
+Production releases require separate sprint-level approval. When Vercel's production branch is the PR target, treat the merge as a production deployment trigger.
+
 ## Backend and production delivery
 
 Review the application-facing contract against approved business rules before replacing mock adapters. The .NET API owns tenant and branch authorization, queue invariants, and PostgreSQL transactions. SignalR broadcasts scoped committed updates, and the frontend recovers from disconnections through authorized snapshots. Backend use cases remain independent of Next.js and Vercel.

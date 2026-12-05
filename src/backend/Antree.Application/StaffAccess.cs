@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
+
 namespace Antree.Application;
 
-public sealed record StaffContext(Guid Id, StaffRole Role, Guid TenantId, Guid BranchId, string BranchName);
+public sealed record StaffContext(Guid Id, StaffRole Role, Guid TenantId, Guid BranchId, string BranchName,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? CounterId = null);
 public sealed record StaffSignIn(Guid SessionId, DateTimeOffset ExpiresAt, StaffContext Staff);
 
 public sealed record SignInStaff(string Email, string Password) : IRequest<StaffSignIn?>
@@ -46,17 +49,19 @@ internal sealed class StaffHandlers(IStaffRepository repository, IStaffPasswordH
     public async Task<StaffSignIn?> Handle(SignInStaff request, CancellationToken ct)
     {
         var account = await repository.FindAccount(Normalize(request.Email), ct);
-        if (!passwords.Verify(account?.PasswordHash, request.Password) || account is null) return null;
+        var activeAccount = account is { IsActive: true } ? account : null;
+        if (!passwords.Verify(activeAccount?.PasswordHash, request.Password) || activeAccount is null) return null;
+        account = activeAccount;
 
         var scope = new QueueScope(account.TenantId, account.BranchId);
         var name = await repository.FindBranchName(scope, ct);
         if (name is null) return null;
 
         var now = clock.GetUtcNow();
-        var session = new StaffSession { AccountId = account.Id, ExpiresAt = now.AddHours(8) };
+        var session = new StaffSession { AccountId = account.Id, ExpiresAt = now.AddHours(8), SecurityVersion = account.SecurityVersion };
         await repository.CreateSession(session, now, ct);
         return new StaffSignIn(session.Id, session.ExpiresAt,
-            new StaffContext(account.Id, account.Role, scope.TenantId, scope.BranchId, name));
+            new StaffContext(account.Id, account.Role, scope.TenantId, scope.BranchId, name, account.CounterId));
     }
 
     public Task Handle(SignOutStaff request, CancellationToken ct) => repository.DeleteSession(request.SessionId, ct);

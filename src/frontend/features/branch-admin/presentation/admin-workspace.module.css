@@ -1,0 +1,39 @@
+.workspace { display: grid; gap: 18px; width: min(100%, 850px); margin: 16px auto; }
+.heading { display: grid; gap: 7px; }
+.heading p, .box p, .invitation p { color: var(--muted); font-size: 14px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.tabs button { flex: 1 1 auto; min-height: 44px; padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 650; }
+.tabs button[aria-pressed="true"] { background: #e7f4ee; color: #075f4b; }
+.tabs button:hover:not([aria-pressed="true"], :disabled) { background: #f0f5f2; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+.box, .invitation { display: grid; gap: 13px; align-content: start; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.box h2, .box h3, .invitation h3 { font-size: 17px; line-height: 1.3; font-weight: 750; letter-spacing: -.015em; }
+.box > button, .invitation > button, .form > button { justify-self: start; min-height: 44px; }
+.form { display: grid; gap: 13px; }
+.serviceFields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(74px, 30%); gap: 9px; }
+.field { display: grid; min-width: 0; gap: 5px; font-size: 13px; font-weight: 650; }
+.field input, .field select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 16px; }
+.number { display: flex; justify-content: space-between; gap: 8px; padding: 9px; border-radius: 8px; background: #eef6f1; }
+.number strong { color: var(--teal); font-variant-numeric: tabular-nums; }
+.steps, .list { list-style: none; margin: 0; padding: 0; }
+.steps li + li, .entry + .entry { border-top: 1px solid var(--line); }
+.steps button { display: grid; grid-template-columns: 34px minmax(0, 1fr) 18px; align-items: center; gap: 9px; width: 100%; min-height: 57px; text-align: left; }
+.stepIcon { display: grid; place-items: center; width: 33px; height: 33px; color: var(--teal); background: #e9f5ee; border-radius: 8px; }
+.steps strong, .entry strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.steps small, .entry small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.entry { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 7px; align-items: center; min-height: 49px; padding-block: 8px; }
+.entry > div { min-width: 0; }
+.entry button { min-height: 44px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions > * { min-height: 44px; }
+.status { display: flex; gap: 7px; align-items: center; padding: 10px 12px; border-radius: 8px; color: #075f4b; background: #e7f4ee; font-size: 14px; }
+.invitation { border-color: #a1d1b8; }
+.invitation p { overflow-wrap: anywhere; }
+.qr { justify-self: center; padding: 7px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+@media (max-width: 680px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 370px) {
+  .tabs button { padding-inline: 7px; }
+  .box { padding: 13px; }
+}

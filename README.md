@@ -4,13 +4,15 @@ Antree adalah platform manajemen antrean untuk bisnis di Indonesia. Pelanggan da
 
 ## Status proyek
 
-Antree sedang dalam tahap prototipe frontend. Prototipe menggunakan Next.js, TypeScript, dan Tailwind CSS dengan data simulasi untuk memvalidasi alur pelanggan dan operator.
+Preview Vercel memakai data simulasi untuk meninjau alur pelanggan, operator, dan Admin Cabang. Integrasi Next.js, .NET, PostgreSQL, dan SignalR tersedia untuk pengujian lokal.
 
 ## Masuk sebagai Admin Cabang
 
 ### Preview di HP
 
-Buka **Admin Cabang** dari dasbor atau langsung ke [halaman `/admin` pada preview PR #9](https://antree-git-feature-ant-06-admin-login-ui-adi-s-pro.vercel.app/admin). Ketuk **Masuk sebagai admin demo**. Preview memakai data simulasi dan tidak meminta email atau kata sandi.
+Buka **Admin Cabang** dari dasbor atau tambah `/admin` pada URL preview Vercel di PR sprint. Ketuk **Masuk sebagai admin demo**, lalu buka tab **Layanan**, **Loket**, **Operator**, atau **QR**. Pengaturan demo tersimpan di browser. Halaman QR membuka antrean dengan data contoh bawaannya.
+
+Dalam mode API lokal, buat layanan **Customer Service** dengan awalan **A** dan **Teller** dengan awalan **B**. Buat **Loket Teller**, beri operator akses, lalu bagikan tautan aktivasi satu kali. Setelah aktivasi, operator masuk di `/operator`. Pelanggan memilih Teller dari halaman QR untuk mendapat **B-001** dan melihat **Loket Teller** setelah dipanggil.
 
 ### Contoh akun untuk uji lokal
 

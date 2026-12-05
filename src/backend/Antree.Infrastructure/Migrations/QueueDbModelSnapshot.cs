@@ -124,9 +124,28 @@ namespace Antree.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("ActivationDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("activation_digest");
+
+                    b.Property<DateTimeOffset?>("ActivationExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activation_expires_at");
+
                     b.Property<Guid>("BranchId")
                         .HasColumnType("uuid")
                         .HasColumnName("branch_id");
+
+                    b.Property<Guid?>("CounterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("counter_id");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
 
                     b.Property<string>("NormalizedEmail")
                         .IsRequired()
@@ -145,6 +164,10 @@ namespace Antree.Infrastructure.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("role");
 
+                    b.Property<Guid>("SecurityVersion")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_version");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
@@ -152,12 +175,16 @@ namespace Antree.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_staff_accounts");
 
+                    b.HasIndex("ActivationDigest")
+                        .IsUnique()
+                        .HasDatabaseName("ix_staff_accounts_activation_digest");
+
                     b.HasIndex("NormalizedEmail")
                         .IsUnique()
                         .HasDatabaseName("ix_staff_accounts_normalized_email");
 
-                    b.HasIndex("TenantId", "BranchId")
-                        .HasDatabaseName("ix_staff_accounts_tenant_id_branch_id");
+                    b.HasIndex("TenantId", "BranchId", "CounterId")
+                        .HasDatabaseName("ix_staff_accounts_tenant_id_branch_id_counter_id");
 
                     b.ToTable("staff_accounts", (string)null);
                 });
@@ -176,6 +203,10 @@ namespace Antree.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
+
+                    b.Property<Guid>("SecurityVersion")
+                        .HasColumnType("uuid")
+                        .HasColumnName("security_version");
 
                     b.HasKey("Id")
                         .HasName("pk_staff_sessions");
@@ -302,6 +333,11 @@ namespace Antree.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_staff_accounts_branches_tenant_id_branch_id");
+
+                    b.HasOne("Antree.Domain.Counter", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId", "CounterId")
+                        .HasConstraintName("fk_staff_accounts_counters_tenant_id_branch_id_counter_id");
                 });
 
             modelBuilder.Entity("Antree.Domain.StaffSession", b =>

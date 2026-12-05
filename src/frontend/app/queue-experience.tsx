@@ -1,22 +1,32 @@
 "use client";
 
+import { useMemo } from "react";
 import { createHttpClients } from "../features/queue/infrastructure/http-adapter";
 import { mockClients } from "../features/queue/infrastructure/mock-adapter";
 import { QueueExperience as QueueScreen } from "../features/queue/presentation/queue-experience";
+import type { PublicQueueScope } from "./public-queue-scope";
 
 const origin = process.env.NEXT_PUBLIC_ANTREE_API_URL;
-const tenantId = process.env.NEXT_PUBLIC_ANTREE_TENANT_ID;
-const branchId = process.env.NEXT_PUBLIC_ANTREE_BRANCH_ID;
-const counterId = process.env.NEXT_PUBLIC_ANTREE_COUNTER_ID;
+const defaultTenantId = process.env.NEXT_PUBLIC_ANTREE_TENANT_ID;
+const defaultBranchId = process.env.NEXT_PUBLIC_ANTREE_BRANCH_ID;
+const defaultCounterId = process.env.NEXT_PUBLIC_ANTREE_COUNTER_ID;
 
-const clients = origin && tenantId && branchId && counterId
-  ? createHttpClients({ origin, tenantId, branchId, counterId })
-  : mockClients;
-const incomplete = [origin, tenantId, branchId, counterId].some(Boolean) && clients === mockClients;
+export function QueueExperience({ view, scope }: {
+  view: "operator" | "customer" | "display";
+  scope?: PublicQueueScope | null;
+}) {
+  const tenantId = scope?.tenantId ?? defaultTenantId;
+  const branchId = scope?.branchId ?? defaultBranchId;
+  const counterId = view === "operator" ? defaultCounterId : "";
+  const clients = useMemo(() => origin && tenantId && branchId && counterId !== undefined
+    ? createHttpClients({ origin, tenantId, branchId, counterId })
+    : mockClients, [tenantId, branchId, counterId]);
 
-export function QueueExperience({ view }: { view: "operator" | "customer" | "display" }) {
-  if (incomplete) {
+  if (scope === null) {
+    return <main className="public-content"><p className="alert" role="alert">Tautan cabang tidak valid.</p></main>;
+  }
+  if ((scope || [origin, defaultTenantId, defaultBranchId, defaultCounterId].some(Boolean)) && clients === mockClients) {
     return <main className="public-content"><p className="alert" role="alert">Konfigurasi API antrean belum lengkap.</p></main>;
   }
-  return <QueueScreen view={view} clients={clients} />;
+  return <QueueScreen key={`${tenantId}:${branchId}`} view={view} clients={clients} />;
 }
