@@ -18,6 +18,14 @@ builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.AddProblemDetails();
 builder.Services.AddSignalR();
+var pilotOrigins = builder.Environment.IsDevelopment()
+    ? builder.Configuration.GetSection("Pilot:CorsOrigins").Get<string[]>() ?? []
+    : [];
+if (pilotOrigins.Length > 0)
+{
+    builder.Services.AddCors(options => options.AddPolicy("pilot-frontend", policy =>
+        policy.WithOrigins(pilotOrigins).WithMethods("GET", "POST").AllowAnyHeader()));
+}
 builder.Services.AddScoped<StaffCookieEvents>();
 builder.Services.AddSingleton<IStaffPasswordHasher, StaffPasswordHasher>();
 builder.Services.AddAntiforgery(options =>
@@ -59,6 +67,10 @@ if (provision)
 }
 app.UseExceptionHandler();
 app.UseRouting();
+if (pilotOrigins.Length > 0)
+{
+    app.UseCors("pilot-frontend");
+}
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

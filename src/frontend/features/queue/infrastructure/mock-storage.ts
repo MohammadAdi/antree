@@ -1,4 +1,7 @@
-import { getQueueSummary, type QueueAdapter, type QueueSnapshot, type Ticket, type TicketStatus } from "./queue";
+import type { TicketStatus } from "../domain/queue";
+
+type StoredTicket = { id: string; number: string; status: TicketStatus; createdAt: string };
+type QueueSnapshot = { tickets: StoredTicket[]; nextNumber: number };
 
 const queueKey = "antree:pilot:queue:v1";
 const customerKey = "antree:pilot:customer:v1";
@@ -45,10 +48,10 @@ function update(action: () => void): Promise<void> {
   return Promise.resolve().then(action);
 }
 
-export const mockQueue: QueueAdapter = {
+export const mockStorage = {
   getSnapshot,
   getCustomerTicketId: () => localStorage.getItem(customerKey),
-  subscribe(onChange) {
+  subscribe(onChange: () => void) {
     const onStorage = (event: StorageEvent) => {
       if (event.key === queueKey || event.key === customerKey || event.key === null) onChange();
     };
@@ -64,7 +67,7 @@ export const mockQueue: QueueAdapter = {
       const snapshot = getSnapshot();
       const customerId = localStorage.getItem(customerKey);
       if (snapshot.tickets.some((ticket) => ticket.id === customerId && ticket.status !== "completed")) return;
-      const ticket: Ticket = {
+      const ticket: StoredTicket = {
         id: `mock-${snapshot.nextNumber}`,
         number: formatNumber(snapshot.nextNumber),
         createdAt: new Date().toISOString(),
@@ -77,13 +80,13 @@ export const mockQueue: QueueAdapter = {
   callNext() {
     return update(() => {
       const snapshot = getSnapshot();
-      const { current, waiting } = getQueueSummary(snapshot);
-      if (current || waiting.length === 0) return;
-      const [next] = waiting;
+      if (snapshot.tickets.some((ticket) => ticket.status === "called")) return;
+      const next = snapshot.tickets.find((ticket) => ticket.status === "waiting");
+      if (!next) return;
       save({ ...snapshot, tickets: snapshot.tickets.map((ticket) => ticket.id === next.id ? { ...ticket, status: "called" } : ticket) });
     });
   },
-  complete(ticketId) {
+  complete(ticketId: string) {
     return update(() => {
       const snapshot = getSnapshot();
       if (!snapshot.tickets.some((ticket) => ticket.id === ticketId && ticket.status === "called")) return;
