@@ -32,3 +32,16 @@
 Each weekly review uses the current backlog on `main`, open PRs, and the latest relevant merge or check results. Separate verified progress from proposals. When a PR was merged into a feature branch, verify which changes actually reached `main`.
 
 The summary includes a sprint goal, ready items and owners, blockers, decisions that need approval, and links to reviewable PRs. Implementation begins on approved work. The Product Owner reviews scope changes, PR merges, paid services, and production exposure.
+
+## Agent coordination
+
+The scheduled Orchestrator checks the sprint state and assigns the next eligible stage. Each handoff records the backlog ID, base revision, owner, agreed output, and acceptance checks.
+
+| Handoff | Ready when | Review evidence |
+| --- | --- | --- |
+| `product-analyst` → `ux-designer` | A backlog item has a proposed user outcome. | The Analyst supplies acceptance criteria and open decisions. The Designer supplies the user flow and interaction states. |
+| `ux-designer` → `backend-engineer` and `frontend-engineer` | The Product Owner approves the scope, and the API contract and design are clear enough to divide the work. | The engineers work on agreed files and return changes, test results, and any contract changes. |
+| Engineers → `qa-security` and `devops-engineer` | A branch has reviewable changes. | QA verifies acceptance and scope isolation. DevOps verifies build and preview readiness where applicable. |
+| Specialists → `orchestrator` → Product Owner | The required checks are available or a blocker needs a decision. | One review summary links each agent’s output, shows failures and gaps, and identifies the draft PR. |
+
+Track each item as **Proposed → Ready → In progress → In review → Done**. Use **Blocked** when a dependency or decision prevents progress. Mark Done only when the target branch contains the expected change and its checks pass. Resume an existing item and PR on the next run before starting duplicate work. Approval to implement is separate from approval to merge or deploy.
