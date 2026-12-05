@@ -24,6 +24,7 @@
 
 ## Collaboration and approval
 
+- After grooming, publish the Product Analyst flow and UI/UX wireframes on the sprint prototype branch for Product Owner review. Follow the [design review workflow](docs/engineering/development-and-deployment.md#grooming-and-design-review).
 - The orchestrator owns integration. When delegation is authorized, give specialists a revision, exclusive write scope, acceptance criteria, and required reading. Specialists return changes, verification evidence, and open decisions.
 - Obtain Product Owner approval before frontend prototyping or changes to requirements, business rules, or MVP scope. Backend implementation requires approval of both the frontend prototype and business requirements. Obtain appropriate human approval for paid services, production deployments, destructive operations, and changes to accepted architecture or security decisions.
 - Foundation work covers documentation, role profiles, and skills. Application code, framework scaffolding, migrations, infrastructure provisioning, and direct pushes to main are outside this phase. Wait for Product Owner approval before implementation.
