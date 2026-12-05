@@ -9,6 +9,7 @@ public static class InfrastructureServices
             .UseSnakeCaseNamingConvention());
         services.AddScoped<IQueueReadRepository, PostgresQueueReadRepository>();
         services.AddScoped<IQueueWriteRepository, PostgresQueueWriteRepository>();
+        services.AddScoped<IStaffRepository, PostgresStaffRepository>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

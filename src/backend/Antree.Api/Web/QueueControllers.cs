@@ -51,7 +51,7 @@ public sealed class PublicQueueController(ISender sender, IValidator<RegisterTic
 }
 
 [ApiController]
-[Authorize]
+[Authorize(AuthenticationSchemes = PilotAuthentication.SchemeName)]
 [Route("api/tenants/{tenantId:guid}/branches/{branchId:guid}/counters/{counterId:guid}")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class CounterController(ISender sender, IValidator<CallNext> validator) : ControllerBase
