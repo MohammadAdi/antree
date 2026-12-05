@@ -1,6 +1,18 @@
 # Domain model template
 
-## Proposed model
+## One-stage pilot
+
+```mermaid
+erDiagram
+    BRANCH ||--o{ SERVICE_QUEUE : offers
+    SERVICE_QUEUE ||--o{ COUNTER : assigns
+    SERVICE_QUEUE ||--o{ TICKET : issues
+    COUNTER o|--o{ TICKET : calls
+```
+
+Each service queue and counter belongs to one tenant and branch. The pilot assigns each counter to one service and allows several counters per service. Tickets follow Waiting → Called → Completed. Issuance and dispatch serialize per service. Counter commands also serialize per counter and a database constraint limits each counter to one active call. The pilot uses a monotonic sequence per service while business-day reset policy is pending. See the [backend contract](../../src/backend/README.md).
+
+## Proposed workflow model
 
 ```mermaid
 erDiagram

@@ -1,0 +1,58 @@
+using Antree.Api.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace Antree.Api.Infrastructure;
+
+public sealed class QueueDb(DbContextOptions<QueueDb> options) : DbContext(options)
+{
+    public DbSet<Branch> Branches => Set<Branch>();
+    public DbSet<ServiceQueue> ServiceQueues => Set<ServiceQueue>();
+    public DbSet<Counter> Counters => Set<Counter>();
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        model.Entity<Branch>(b =>
+        {
+            b.HasKey(x => new { x.TenantId, x.Id });
+            b.Property(x => x.Name).HasMaxLength(100);
+        });
+
+        model.Entity<ServiceQueue>(b =>
+        {
+            b.HasKey(x => new { x.TenantId, x.BranchId, x.Id });
+            b.HasOne<Branch>().WithMany().HasForeignKey(x => new { x.TenantId, Id = x.BranchId });
+            b.HasIndex(x => new { x.TenantId, x.BranchId, x.Prefix }).IsUnique();
+            b.Property(x => x.Name).HasMaxLength(100);
+            b.Property(x => x.Prefix).HasMaxLength(8);
+        });
+
+        model.Entity<Counter>(b =>
+        {
+            b.HasKey(x => new { x.TenantId, x.BranchId, x.Id });
+            b.HasAlternateKey(x => new { x.TenantId, x.BranchId, x.ServiceId, x.Id });
+            b.HasOne<ServiceQueue>().WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.BranchId, Id = x.ServiceId });
+            b.Property(x => x.Name).HasMaxLength(100);
+        });
+
+        model.Entity<Ticket>(b =>
+        {
+            b.HasKey(x => new { x.TenantId, x.BranchId, x.Id });
+            b.HasOne<ServiceQueue>().WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.BranchId, Id = x.ServiceId });
+            b.HasOne<Counter>().WithMany()
+                .HasForeignKey(x => new { x.TenantId, x.BranchId, x.ServiceId, x.CounterId })
+                .HasPrincipalKey(x => new { x.TenantId, x.BranchId, x.ServiceId, x.Id });
+            b.HasIndex(x => new { x.TenantId, x.BranchId, x.ServiceId, x.Sequence }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.BranchId, x.ServiceId, x.Status, x.Sequence });
+            b.HasIndex(x => new { x.TenantId, x.BranchId, x.ServiceId, x.RegistrationRequestId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.BranchId, x.CounterId, x.DispatchRequestId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.BranchId, x.CounterId }).IsUnique()
+                .HasFilter("status = 'Called' AND counter_id IS NOT NULL");
+            b.Property(x => x.Number).HasMaxLength(30);
+            b.Property(x => x.CounterName).HasMaxLength(100);
+            b.Property(x => x.Status).HasConversion<string>().HasMaxLength(12);
+        });
+    }
+}
