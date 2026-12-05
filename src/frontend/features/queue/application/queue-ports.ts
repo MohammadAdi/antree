@@ -27,6 +27,7 @@ export interface CustomerQueue {
   readTicket(): Promise<CustomerSnapshot>;
   register(serviceId: string): Promise<void>;
   watchTicket: Watch;
+  watchBranch?: Watch;
 }
 
 export interface OperatorQueue {
@@ -39,7 +40,8 @@ export interface OperatorQueue {
 export interface QueueClients {
   mode: "demo" | "api";
   customer: CustomerQueue;
-  operator(credential: string): OperatorQueue;
+  operator(credential: string, counterId?: string): OperatorQueue;
+  demoCounters?: { read(): Promise<Array<{ id: string; name: string; serviceName: string }>>; watch: Watch };
   display: { read(): Promise<DisplaySnapshot>; watch: Watch };
 }
 

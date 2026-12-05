@@ -6,12 +6,12 @@ import { useQueueAction, useQueueResource } from "./use-queue-resource";
 
 export function CustomerQueue({ client }: { client: CustomerQueueClient }) {
   const [selection, setSelection] = useState("");
-  const branch = useQueueResource(client.readBranch);
+  const branch = useQueueResource(client.readBranch, client.watchBranch);
   const { value, error, refresh } = useQueueResource(client.readTicket, client.watchTicket);
   const { busy, message, run } = useQueueAction(refresh);
   const ticket = value?.ticket;
   const services = branch.value?.services ?? [];
-  const serviceId = services.length === 1 ? services[0].id : selection;
+  const serviceId = services.length === 1 ? services[0].id : services.find((service) => service.id === selection)?.id;
   const selected = services.find((service) => service.id === (ticket?.serviceId ?? serviceId));
   const hasTicket = ticket && ticket.status !== "completed";
   const statusMessage = ticket?.status === "called" ? `Silakan menuju ${ticket.counterName}.`

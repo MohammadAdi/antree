@@ -10,7 +10,7 @@ Preview Vercel memakai data simulasi untuk meninjau alur pelanggan, operator, da
 
 ### Preview di HP
 
-Buka **Admin Cabang** dari dasbor atau tambah `/admin` pada URL preview Vercel di PR sprint. Ketuk **Masuk sebagai admin demo**, lalu buka tab **Layanan**, **Loket**, **Operator**, atau **QR**. Pengaturan demo tersimpan di browser. Halaman QR membuka antrean dengan data contoh bawaannya.
+Buka **Admin Cabang** dari dasbor atau tambah `/admin` pada URL preview Vercel di PR sprint. Ketuk **Masuk sebagai admin demo**, lalu buka tab **Layanan**, **Loket**, **Operator**, atau **QR**. Buka tautan pendaftaran di profil browser yang sama untuk mencoba layanan yang sudah dibuat. Pelanggan memilih layanan jika ada beberapa pilihan, lalu melihat loket tujuan saat dipanggil.
 
 Dalam mode API lokal, buat layanan **Customer Service** dengan awalan **A** dan **Teller** dengan awalan **B**. Buat **Loket Teller**, beri operator akses, lalu bagikan tautan aktivasi satu kali. Setelah aktivasi, operator masuk di `/operator`. Pelanggan memilih Teller dari halaman QR untuk mendapat **B-001** dan melihat **Loket Teller** setelah dipanggil.
 
