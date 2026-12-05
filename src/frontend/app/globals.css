@@ -169,3 +169,11 @@ td { color: #485d56; }
   .qr-frame { margin: 10px 0; }
   .section-heading { flex-wrap: wrap; }
 }
+
+.field, .operator-login form { display: grid; gap: 8px; text-align: left; }
+.customer-form { margin-top: 15px; }
+.field label, .operator-login label { font-size: 13px; font-weight: 700; }
+.field select, .operator-login input { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.operator-login { max-width: 440px; padding: 22px; }
+.operator-login p { font-size: 14px; color: var(--muted); margin: 8px 0 14px; }
+.operator-login button { justify-self: start; margin-top: 4px; }
