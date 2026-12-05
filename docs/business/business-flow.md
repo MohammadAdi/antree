@@ -7,9 +7,12 @@ The example illustrates confirmed QR entry, tracking, dispatch, and sequential s
 ```mermaid
 flowchart TD
     Setup["Admin configures a branch workflow"] --> QR["Customer scans branch QR"]
-    QR --> Register["Register and receive ticket"]
+    QR --> Select{"Several services available?"}
+    Select -->|Yes| Service["Choose a service"]
+    Select -->|No| Register["Receive a ticket for the service"]
+    Service --> Register
     Register --> Wait["Wait and track status"]
-    Wait --> Dispatch["Operator or rule dispatches eligible ticket"]
+    Wait --> Dispatch["Eligible counter calls the ticket and publishes the destination"]
     Dispatch --> Serve["Counter serves current stage"]
     Serve --> Next{"Another configured stage?"}
     Next -->|Yes| Wait

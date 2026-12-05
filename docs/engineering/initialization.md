@@ -7,7 +7,7 @@
 - [x] Repository owner establishes the GitHub PR base on `main`.
 - [ ] Product Owner approves the foundation and authorizes frontend prototyping.
 - [ ] Agree on the pilot journey and the Vercel account and plan for GitHub-connected previews.
-- [ ] Product Owner approves the frontend prototype and business requirements before backend implementation.
+- [x] Product Owner approves the frontend prototype and the first backend slice for service-specific queues.
 
 ## Recommended repository layout
 
