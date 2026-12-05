@@ -1,0 +1,114 @@
+.app {
+  min-height: 100dvh;
+  background: #f3f6f4;
+  color: #152822;
+}
+.layout { display: grid; grid-template-columns: 246px minmax(0, 1fr); min-height: 100dvh; }
+.layout.collapsed { grid-template-columns: 74px minmax(0, 1fr); }
+.layout.public { display: block; }
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  padding: 24px 16px;
+  border-right: 1px solid #dee7e1;
+  background: #fff;
+}
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand strong, .branches strong { overflow-wrap: anywhere; }
+.brand > span {
+  display: grid;
+  flex: 0 0 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--accent);
+}
+.brand img { width: 32px; height: 32px; object-fit: contain; }
+.brand small, .branches small { display: block; color: #54665e; }
+.collapsed .sidebar .brand > div, .collapsed .sidebar button > span { display: none; }
+.sidebar nav, .drawer nav { display: grid; gap: 6px; }
+.sidebar button, .drawer nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  text-align: left;
+  padding: 10px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.sidebar button[aria-current], .drawer button[aria-current] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, white);
+  font-weight: 700;
+}
+.sidebar .collapse { margin-top: auto; }
+.main { width: min(100%, 1080px); margin: 0 auto; padding: 28px clamp(18px, 4vw, 56px) 60px; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 12px; margin-bottom: 28px; }
+.badge { padding: 6px 10px; border-radius: 8px; background: #e1eae4; color: #32483d; font-size: .82rem; }
+.main h1 { font-size: clamp(1.85rem, 4.6vw, 2.75rem); line-height: 1.1; font-weight: 800; letter-spacing: -.04em; }
+.main h2 { font-size: 1.22rem; font-weight: 700; }
+.muted { color: #54665e; margin-block: 8px 16px; }
+.panel { padding: clamp(16px, 4vw, 26px); border: 1px solid #dae4dd; border-radius: 16px; background: #fff; }
+.heading, .branches li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.branches { padding: 0; margin: 12px 0 0; list-style: none; }
+.branches li { padding-block: 14px; border-top: 1px solid #e5ebe7; }
+.primary, .secondary, .mobileMenu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 650;
+}
+.primary { color: white; background: var(--accent); }
+.secondary, .mobileMenu { background: #fff; border-color: #dae4dd; }
+.mobileMenu { display: none; }
+.shortcuts, .services { display: grid; gap: 12px; margin-top: 18px; }
+.shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shortcuts button, .services button { display: flex; align-items: center; text-align: left; gap: 12px; }
+.shortcuts button > :last-child, .services button > :last-child { margin-left: auto; }
+.shortcuts button svg, .services button svg { flex: none; color: var(--accent); }
+.main form { max-width: 540px; }
+.main label { display: grid; gap: 6px; font-weight: 650; margin-bottom: 14px; }
+.main input, .main select { min-height: 44px; padding: 8px 10px; width: 100%; border: 1px solid #aabab1; border-radius: 8px; }
+.journey { max-width: 620px; margin: 0 auto; }
+.ticket, .wallboard { text-align: center; }
+.ticket h1 { margin-bottom: 10px; }
+.ticket > strong, .wallboard > strong { display: block; line-height: 1.05; font-size: clamp(3.25rem, 12vw, 7rem); }
+.ticket p, .wallboard p { margin-block: 8px; }
+.ticket button { margin-top: 10px; }
+.wallboard { color: #fff; background: var(--accent); margin: 18px 0; }
+.wallboard h2 { font-size: clamp(1.2rem, 4vw, 2rem); margin-top: 8px; }
+.printer { display: flex; align-items: center; gap: 8px; margin-block: 18px 10px; color: #3d5147; }
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(320px, 92vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: #fff;
+  padding: 18px;
+}
+.drawer > div { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 22px; }
+.drawer::backdrop { background: #15282270; }
+.app button { cursor: pointer; }
+.app :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 680px) {
+  .layout, .layout.collapsed { display: block; }
+  .sidebar { display: none; }
+  .mobileMenu { display: inline-flex; }
+  .main { padding-top: 18px; }
+  .shortcuts { grid-template-columns: 1fr; }
+}

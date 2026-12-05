@@ -89,3 +89,7 @@ Menunggu / Silakan menuju Loket Teller
 - Service actions show a pending state while issuing a ticket. If issuance fails, show a retry for the same request. After issuance, move focus to the ticket heading. Keep the ticket visible during printing and when the printer fails. Prevent concurrent print submissions. If printing fails or the outcome is unclear, let the user retry deliberately.
 - If the kiosk acknowledges a print job, show **Tiket dikirim ke printer**. On failure, offer explicit retry of the same ticket. The wallboard shows **Menunggu panggilan** when empty and labels the last known call during reconnect. The wallboard keeps branding in the header and the current number and destination at the largest type sizes. The public pages have loading and unavailable-branch states.
 - Use labelled buttons, visible focus, and high-contrast presets. On mobile, opening the sidebar opens a dismissible navigation drawer. The focused menu control is restored on close.
+
+## Interactive preview
+
+Open `/prototype/sprint-2` in the branch preview. The screen uses synthetic data in memory and simulates printer readiness, print requests, and queue calls.
