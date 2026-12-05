@@ -10,6 +10,7 @@ public static class ApplicationServices
         services.AddScoped<QueueCommandService>();
         services.AddScoped<IValidator<RegisterTicket>, RegisterTicketValidator>();
         services.AddScoped<IValidator<CallNext>, CallNextValidator>();
+        services.AddScoped<IValidator<SignInStaff>, SignInStaffValidator>();
         return services;
     }
 }

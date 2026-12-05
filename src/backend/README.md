@@ -32,6 +32,26 @@ For future Code First changes, use `dotnet ef migrations add <Name> --project sr
 
 Each local operator grant takes four environment variables. Use `Pilot__Operators__0__TenantId`, `Pilot__Operators__0__BranchId`, `Pilot__Operators__0__CounterId`, and `Pilot__Operators__0__Key`. Generate an independent high-entropy key of at least 32 characters per operator. Increment the array index for each additional operator. This development-only scheme fails closed outside `Development`. Production needs a reviewed identity provider and operator permission model before exposure.
 
+## Branch staff access
+
+ANT-06 adds scoped staff sessions for one existing branch. To provision the first Branch Admin, a designated tenant owner or platform operator uses a trusted terminal after applying the migrations. Set `ANTREE_BOOTSTRAP_TENANT_ID`, `ANTREE_BOOTSTRAP_BRANCH_ID`, `ANTREE_BOOTSTRAP_ADMIN_EMAIL`, and `ANTREE_BOOTSTRAP_ADMIN_PASSWORD` in the process environment. The password needs at least 12 characters. Run:
+
+```sh
+dotnet run --project src/backend/Antree.Api -- --provision-branch-admin
+```
+
+The command refuses an invalid tenant and branch pairing or a duplicate email. It hashes the password with ASP.NET Core Identity's password hasher. Keep the bootstrap credential out of version control and shell history, and unset the environment variable after use.
+
+Use same-origin requests for the staff flow. The session cookie is HttpOnly, uses SameSite Strict, and requires HTTPS outside Development. The PostgreSQL session expires after eight hours. Sign-out deletes its server-side record. Public QR and display routes remain anonymous. Operator onboarding and counter assignments for signed-in staff are tracked in ANT-09.
+
+| Route | Behavior |
+| --- | --- |
+| `GET /api/staff/antiforgery` | Sets the antiforgery cookie and returns `requestToken`. Fetch again after signing in to bind a new token to the authenticated user. |
+| `POST /api/staff/sign-in` | Accepts `email` and `password` with `X-CSRF-TOKEN`. A valid sign-in sets the session cookie and returns the authorized branch context. Invalid credentials return `401`. |
+| `GET /api/staff/me` | Returns the current staff ID, role, tenant, branch ID, and branch name. |
+| `POST /api/staff/sign-out` | Requires the session and `X-CSRF-TOKEN`. Revokes the session and returns `204`. |
+| `GET /api/tenants/{tenantId}/branches/{branchId}/admin/context` | Requires the Branch Admin role and both route IDs to match the authenticated scope. |
+
 ## HTTP contract
 
 All routes below are relative to `/api/tenants/{tenantId}/branches/{branchId}`.
@@ -57,3 +77,5 @@ Connect to `/hubs/queue` and call `WatchTicket(tenantId, branchId, ticketId)` or
 Load the synthetic fixtures into a fresh database. Configure three operator grants in order for Loket 1, Loket 2, and Loket Teller using the tenant, branch, and counter IDs in the seed SQL. Export the same key variables for the test client and run `python3 tests/backend/service_queues.py` against the local API. The test mutates the fixture database and expects a fresh seed for each run.
 
 With Node.js 22 or later, run `node tests/backend/realtime.mjs` after the HTTP integration check to verify SignalR group scope and recovery after reconnect.
+
+For the staff regression, use only a synthetic local database. Provision `admin@example.invalid` in the Menteng fixture branch through the bootstrap command. Load [staff_fixture.sql](../../tests/backend/staff_fixture.sql) to add the synthetic operator for the same branch. Both fixture accounts use the test password. Set `ANTREE_STAFF_TEST_PASSWORD` for the test process and run `python3 tests/backend/staff_access.py`. The test checks generic credential rejection, CSRF, tenant and branch scope, role enforcement, and server-side sign-out.

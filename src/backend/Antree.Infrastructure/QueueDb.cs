@@ -6,6 +6,8 @@ public sealed class QueueDb(DbContextOptions<QueueDb> options) : DbContext(optio
     public DbSet<ServiceQueue> ServiceQueues => Set<ServiceQueue>();
     public DbSet<Counter> Counters => Set<Counter>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
+    public DbSet<StaffAccount> StaffAccounts => Set<StaffAccount>();
+    public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -13,6 +15,22 @@ public sealed class QueueDb(DbContextOptions<QueueDb> options) : DbContext(optio
         {
             b.HasKey(x => new { x.TenantId, x.Id });
             b.Property(x => x.Name).HasMaxLength(100);
+        });
+
+        model.Entity<StaffAccount>(b =>
+        {
+            b.HasKey(x => x.Id);
+            b.HasOne<Branch>().WithMany().HasForeignKey(x => new { x.TenantId, Id = x.BranchId });
+            b.HasIndex(x => x.NormalizedEmail).IsUnique();
+            b.Property(x => x.NormalizedEmail).HasMaxLength(254);
+            b.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+        });
+
+        model.Entity<StaffSession>(b =>
+        {
+            b.HasKey(x => x.Id);
+            b.HasOne<StaffAccount>().WithMany().HasForeignKey(x => x.AccountId);
+            b.HasIndex(x => new { x.AccountId, x.ExpiresAt });
         });
 
         model.Entity<ServiceQueue>(b =>

@@ -2,7 +2,7 @@
 
 ## Review summary
 
-**Status** Proposed for Product Owner approval. The Product Owner can approve the scope as a group and call out individual exceptions.
+**Status** The Product Owner approved ANT-06 through ANT-10 on 5 December 2026 after reviewing [PR #6](https://github.com/MohammadAdi/antree/pull/6). ANT-06 starts with the staff API and verification against local PostgreSQL.
 
 **Goal** An admin of an existing branch configures services and counters, gives an operator access, and verifies the public QR flow. Complete the pilot scenario with a Teller ticket that reaches the assigned counter and appears on the public display.
 
