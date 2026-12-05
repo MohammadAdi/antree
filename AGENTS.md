@@ -10,7 +10,7 @@
 
 - Keep initial recurring infrastructure below IDR 500,000/month. Favor self-service onboarding, affordable subscriptions, and low operating effort as adoption grows from small businesses to enterprises.
 - Use one queue engine across industries. A single-stage queue is a one-stage workflow. Support sequential stages and manual or automatic dispatch. Follow the approved MVP scope.
-- Use .NET 10 ASP.NET Core controller APIs, a lightweight modular monolith with Clean Architecture, CQRS with MediatR, FluentValidation, EF Core, PostgreSQL with snake_case names, and SignalR. Use repositories where domain persistence benefits from a boundary. Keep domain rules independent of HTTP and storage.
+- Use .NET 10 ASP.NET Core Controllers, CQRS with MediatR, FluentValidation, EF Core Code First, PostgreSQL with snake_case names, and SignalR. Keep the modular monolith in four Onion Architecture projects with scoped repositories and application services. Follow [ADR 001](docs/decisions/001-backend-onion-architecture.md) for dependencies and package licensing.
 - Develop frontend first after initialization approval. Use Next.js App Router, TypeScript, Tailwind CSS, mock data, and replaceable API adapters. Validate business flows and UX using automatic GitHub-connected Vercel previews.
 - Keep production business logic in the later .NET API. Keep the frontend portable to Docker and avoid unnecessary vendor-specific dependencies. Defer VPS provisioning through the prototype phase. Follow the [development and deployment strategy](docs/engineering/development-and-deployment.md).
 

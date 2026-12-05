@@ -1,7 +1,4 @@
-using Antree.Api.Application;
-using Antree.Api.Domain;
 using FluentValidation;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

@@ -4,7 +4,7 @@
 
 Prototype with Next.js App Router, TypeScript, Tailwind CSS, and replaceable mock API adapters. Use GitHub-connected Vercel previews and keep the frontend portable to Docker. See the [development and deployment strategy](../engineering/development-and-deployment.md).
 
-After approval of the prototype and business requirements, implement .NET 10 ASP.NET Core controllers, a lightweight Clean Architecture modular monolith, MediatR CQRS, FluentValidation, EF Core, PostgreSQL with snake_case names, and SignalR. Apply repositories where justified.
+The backend uses .NET 10 ASP.NET Core Controllers, MediatR CQRS, FluentValidation, EF Core Code First, PostgreSQL with snake_case names, and SignalR. [ADR 001](../decisions/001-backend-onion-architecture.md) defines the four Onion Architecture projects and their dependency direction.
 
 ## Proposed production deployment and boundaries
 

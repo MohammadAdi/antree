@@ -9,12 +9,12 @@ Read the repository's `AGENTS.md` and docs/architecture/technical-architecture.m
 
 ## Procedure
 
-Define request, response, scope, and failure contracts. Use controllers for transport, FluentValidation at application boundaries, and MediatR for commands and queries. Enforce invariants in the owning module and scope EF Core operations.
+Define request, response, scope, and failure contracts. Use controllers for transport, FluentValidation at request boundaries, and MediatR for commands and queries. Keep use-case orchestration in Application services and invariants in Domain. Queries use a read repository and commands use a write repository.
 
 ## Constraints
 
-Use .NET 10, PostgreSQL snake_case naming, and explicit transaction boundaries where needed. Add a repository only when the domain boundary benefits.
+Follow the project references in [ADR 001](../../../docs/decisions/001-backend-onion-architecture.md). Keep EF Core Code First models, migrations, and repository implementations in Infrastructure. Use the scoped repository base for branch-owned EF queries. Use PostgreSQL snake_case naming and explicit transactions for writes that span invariants. Put recurring imports in each project's GlobalUsings.cs. Use packages with reviewed no-fee open-source licenses.
 
 ## Validation
 
-Check success and error contracts, authorization failures, validation, PostgreSQL integration, and commit-before-notification behavior where applicable.
+Build the solution and verify the project reference direction. Check success and error contracts, authorization, validation, migration compatibility, PostgreSQL integration, and commit-before-notification behavior where applicable.
