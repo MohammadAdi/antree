@@ -13,6 +13,8 @@ var connection = builder.Configuration.GetConnectionString("Queue")
 
 builder.Services.AddQueueApplication();
 builder.Services.AddQueueInfrastructure(connection);
+builder.Services.AddBranchConfigurationApplication();
+builder.Services.AddBranchConfigurationInfrastructure();
 builder.Services.AddSingleton<IQueueNotifications, SignalRQueueNotifications>();
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
@@ -52,6 +54,9 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("staff-sign-in", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+    options.AddPolicy("staff-activation", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
     options.AddPolicy("registration", context => RateLimitPartition.GetFixedWindowLimiter(

@@ -2,18 +2,18 @@
 
 ## Review summary
 
-**Status** The Product Owner approved ANT-06 through ANT-10 on 5 December 2026 after reviewing [PR #6](https://github.com/MohammadAdi/antree/pull/6). ANT-06 starts with the staff API and verification against local PostgreSQL.
+**Status** The Product Owner approved ANT-06 through ANT-10 on 5 December 2026 after reviewing the sprint plan. ANT-06 is on `main` with the staff API and admin sign-in. This sprint bundles the remaining changes for review. [Sprint plan](https://github.com/MohammadAdi/antree/pull/6) · [Staff API](https://github.com/MohammadAdi/antree/pull/7) · [Admin sign-in](https://github.com/MohammadAdi/antree/pull/9)
 
 **Goal** An admin of an existing branch configures services and counters, gives an operator access, and verifies the public QR flow. Complete the pilot scenario with a Teller ticket that reaches the assigned counter and appears on the public display.
 
-**Scope** ANT-06 through ANT-10 in the [product backlog](../product/product-backlog.md). The integration from [PR #4](https://github.com/MohammadAdi/antree/pull/4) needs a path into `main` before ANT-10. The hosted pilot remains ANT-05.
+**Scope** ANT-07 through ANT-10, with ANT-06 as a regression check. The frontend queue integration is on `main`. The hosted pilot is tracked by ANT-05. [Product backlog](../product/product-backlog.md) · [Queue integration](https://github.com/MohammadAdi/antree/pull/8)
 
-## Proposed Product Owner decisions
+## Pilot implementation decisions
 
-| Decision | Suggested pilot default |
+| Decision | Pilot behavior |
 | --- | --- |
 | First branch admin | A tenant owner or designated platform operator provisions the first admin for an existing branch. |
-| Operator activation | Use an account-specific, single-use activation link with expiration. The Branch Admin manages assignments and revocations. |
+| Operator activation | Use an account-specific, single-use activation link that expires after 24 hours. The Branch Admin shares the link and manages assignments and revocations. |
 | Counter assignments | Start with one active counter assignment per operator. Allow multiple operators to share a counter across shifts. |
 | Service prefixes | Require unique prefixes within a branch and allow reuse across branches. |
 
@@ -25,13 +25,13 @@
 | Implement access | Backend Engineer | For approved ANT-06 and ANT-09 work, provide tested authentication, branch and counter scope, and revocation behavior. |
 | Implement configuration | Backend Engineer and Frontend Engineer | For ANT-07 and ANT-08, provide scoped APIs and admin screens that persist services and counters. Wire operator access after the API contract is ready. |
 | Verify integrated branch | QA/Security | Run ANT-10, including cross-branch denial, unassigned counter denial, and the Teller QR journey. Attach results to the PR. |
-| Prepare delivery | Orchestrator and DevOps Engineer | Confirm each PR targets the intended branch and has review evidence. Plan any later hosted pilot for separate approval. |
+| Prepare delivery | Orchestrator and DevOps Engineer | Publish one sprint PR and verify its Vercel preview. Plan the hosted pilot for separate approval. |
 
 ## Review cadence
 
 Each weekly review uses the current backlog on `main`, open PRs, and the latest relevant merge or check results. Separate verified progress from proposals. When a PR was merged into a feature branch, verify which changes actually reached `main`.
 
-The summary includes a sprint goal, ready items and owners, blockers, decisions that need approval, and links to reviewable PRs. Implementation begins on approved work. The Product Owner reviews scope changes, PR merges, paid services, and production exposure.
+The summary includes a sprint goal, ready items and owners, blockers, decisions that need approval, and links to the sprint PR and preview. Implementation begins on approved work. The Product Owner reviews the sprint as a single delivery and approves scope changes, the merge, paid services, and production exposure as applicable.
 
 ## Agent coordination
 

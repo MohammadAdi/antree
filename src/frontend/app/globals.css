@@ -189,3 +189,7 @@ td { color: #485d56; }
 .staff-form input { min-width: 0; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 16px; }
 .staff-branch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--teal); font-size: 13px; }
 .staff-branch span { color: var(--muted); }
+
+.staff-counter-details { display: grid; gap: 8px; }
+.staff-counter-details h2 { font-size: 18px; }
+.staff-counter-number { font-weight: 750; font-size: 36px; color: var(--teal); }

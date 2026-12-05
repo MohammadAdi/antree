@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { ArrowLeft, Building2, Ticket } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { StaffAccessError, type StaffAccess, type StaffCredentials } from "../application/staff-access";
 import type { StaffSession } from "../domain/staff-session";
 
-export function StaffScreen({ demo, access }: { demo: boolean; access: StaffAccess }) {
+export function StaffScreen({
+  demo, access, audience = "admin", adminContent, operatorContent,
+}: {
+  demo: boolean;
+  access: StaffAccess;
+  audience?: "admin" | "operator";
+  adminContent?: (session: StaffSession, onSessionExpired: () => void) => ReactNode;
+  operatorContent?: (session: StaffSession) => ReactNode;
+}) {
   const [session, setSession] = useState<StaffSession | null>();
   const [sessionError, setSessionError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -12,6 +20,7 @@ export function StaffScreen({ demo, access }: { demo: boolean; access: StaffAcce
   const [error, setError] = useState("");
   const activeAction = useRef(false);
   const password = useRef<HTMLInputElement>(null);
+  const clearSession = useCallback(() => setSession(null), []);
 
   useEffect(() => {
     let active = true;
@@ -87,7 +96,13 @@ export function StaffScreen({ demo, access }: { demo: boolean; access: StaffAcce
     }
   }
 
-  const admin = session?.role === "branchAdmin";
+  const canManage = session?.role === "branchAdmin" && audience === "admin";
+  const canOperate = session?.role === "operator" && audience === "operator";
+  const content = session && !sessionError && action !== "sign-out"
+    ? canManage ? adminContent?.(session, clearSession)
+      : canOperate ? operatorContent?.(session)
+      : undefined
+    : undefined;
   return (
     <div className="public-shell staff-shell">
       <header className="public-header">
@@ -101,7 +116,8 @@ export function StaffScreen({ demo, access }: { demo: boolean; access: StaffAcce
           : <Link className="back-link" href="/"><ArrowLeft size={16} /> Dasbor</Link>}
       </header>
       <main className="public-content">
-        <section className="panel staff-card" aria-labelledby="staff-title" aria-busy={action !== null}>
+        {content && error && <p className="alert" role="alert">{error}</p>}
+        {content ?? <section className="panel staff-card" aria-labelledby="staff-title" aria-busy={action !== null}>
           {demo && <span className="environment"><i /> Mode demo</span>}
           {error && <p className="alert" role="alert">{error}</p>}
           {sessionError ? (
@@ -117,7 +133,7 @@ export function StaffScreen({ demo, access }: { demo: boolean; access: StaffAcce
             </>
           ) : session === null ? (
             <>
-              <h1 id="staff-title">Masuk ke Antree</h1>
+              <h1 id="staff-title">{audience === "operator" ? "Masuk sebagai operator" : "Masuk ke Antree"}</h1>
               {demo ? (
                 <button className="button button-primary" disabled={action !== null}
                   onClick={() => void signIn({ email: "", password: "" })}>
@@ -141,7 +157,7 @@ export function StaffScreen({ demo, access }: { demo: boolean; access: StaffAcce
                 </>
               )}
             </>
-          ) : admin ? (
+          ) : canManage ? (
             <>
               <div className="staff-branch"><Building2 size={17} /> <strong>{session.branchName}</strong> <span>Admin Cabang</span></div>
               <h1 id="staff-title">Pengaturan cabang</h1>
@@ -153,7 +169,7 @@ export function StaffScreen({ demo, access }: { demo: boolean; access: StaffAcce
               <p>Hubungi pengelola akun untuk memeriksa akses Anda.</p>
             </>
           )}
-        </section>
+        </section>}
       </main>
     </div>
   );

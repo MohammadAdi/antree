@@ -22,6 +22,10 @@ public sealed class QueueDb(DbContextOptions<QueueDb> options) : DbContext(optio
             b.HasKey(x => x.Id);
             b.HasOne<Branch>().WithMany().HasForeignKey(x => new { x.TenantId, Id = x.BranchId });
             b.HasIndex(x => x.NormalizedEmail).IsUnique();
+            b.HasIndex(x => x.ActivationDigest).IsUnique();
+            b.Property(x => x.ActivationDigest).HasMaxLength(64);
+            b.Property(x => x.IsActive).HasDefaultValue(true);
+            b.HasOne<Counter>().WithMany().HasForeignKey(x => new { x.TenantId, x.BranchId, x.CounterId });
             b.Property(x => x.NormalizedEmail).HasMaxLength(254);
             b.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
         });

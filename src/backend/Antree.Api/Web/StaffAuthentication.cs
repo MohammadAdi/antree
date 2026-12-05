@@ -11,6 +11,7 @@ internal static class StaffAuthentication
     private const string SessionClaim = "staff_session_id";
     private const string TenantClaim = "tenant_id";
     private const string BranchClaim = "branch_id";
+    private const string CounterClaim = "counter_id";
     private const string BranchNameClaim = "branch_name";
 
     public static ClaimsPrincipal Principal(Guid sessionId, StaffContext staff) =>
@@ -21,6 +22,7 @@ internal static class StaffAuthentication
             new Claim(TenantClaim, staff.TenantId.ToString()),
             new Claim(BranchClaim, staff.BranchId.ToString()),
             new Claim(BranchNameClaim, staff.BranchName),
+            new Claim(CounterClaim, staff.CounterId?.ToString() ?? ""),
         ], Scheme));
 
     public static Guid? SessionId(ClaimsPrincipal? principal) =>
@@ -31,7 +33,8 @@ internal static class StaffAuthentication
             Enum.Parse<StaffRole>(principal.FindFirst(ClaimTypes.Role)!.Value),
             Guid.Parse(principal.FindFirst(TenantClaim)!.Value),
             Guid.Parse(principal.FindFirst(BranchClaim)!.Value),
-            principal.FindFirst(BranchNameClaim)!.Value);
+            principal.FindFirst(BranchNameClaim)!.Value,
+            Guid.TryParse(principal.FindFirst(CounterClaim)?.Value, out var counterId) ? counterId : null);
 }
 
 internal sealed class StaffCookieEvents(IStaffRepository repository, TimeProvider clock) : CookieAuthenticationEvents

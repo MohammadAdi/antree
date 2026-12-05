@@ -12,8 +12,14 @@ const config: NextConfig = {
     }
 
     return [{
-      source: "/api/staff/:operation(antiforgery|sign-in|me|sign-out)",
+      source: "/api/staff/:operation(antiforgery|sign-in|me|sign-out|activate)",
       destination: `${upstream.origin}/api/staff/:operation`,
+    }, {
+      source: "/api/staff/admin/:path*",
+      destination: `${upstream.origin}/api/staff/admin/:path*`,
+    }, {
+      source: "/api/staff/operator/:path*",
+      destination: `${upstream.origin}/api/staff/operator/:path*`,
     }];
   },
 };

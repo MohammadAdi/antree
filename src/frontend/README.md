@@ -7,7 +7,9 @@ Use Node.js 22 or later. From `src/frontend`, run `npm ci` and `npm run dev`. Ru
 | `/` | Operator calls and completes tickets. The page also shows a QR code for registration. |
 | `/ambil` | Customer selects a service when several are available, takes a number, and sees the destination when called. |
 | `/layar` | Public display shows the active ticket numbers and their destinations. |
-| `/admin` | Staff sign-in, verified branch context, and sign-out. The default preview offers a synthetic Branch Admin demo. |
+| `/admin` | Staff sign-in, branch configuration, operator access, and a public registration QR. The default preview offers a synthetic Branch Admin demo. |
+| `/operator` | Staff sign-in and queue operations at the assigned counter in API mode. |
+| `/aktivasi` | Single-use operator activation and password setup in API mode. |
 
 ## Feature boundaries
 
@@ -29,7 +31,13 @@ For actual local sign-in, apply the [backend migrations and provision an admin](
 ANTREE_STAFF_API_ORIGIN=http://127.0.0.1:5080 npm run dev
 ```
 
-Open `/admin` and enter the provisioned email and password. Next.js forwards the four `/api/staff/` routes. The browser uses same-origin cookies and the backend issues and checks antiforgery tokens, authenticates accounts, and revokes sessions. Keep passwords out of frontend environment variables and source control. Hosted staff access requires an approved HTTPS topology.
+Open `/admin` and enter the provisioned email and password. Next.js forwards the staff endpoints. The browser uses same-origin cookies and the backend handles antiforgery, authentication, and session revocation. Keep passwords out of frontend environment variables and source control. Hosted staff access requires an approved HTTPS topology.
+
+### Branch Admin walkthrough
+
+Start the API with a branch and a provisioned admin. Set both `ANTREE_STAFF_API_ORIGIN` and `NEXT_PUBLIC_ANTREE_API_URL` to that API. Add the frontend origin to the Development CORS settings. In `/admin`, create Customer Service (A) and Teller (B), add a counter for Teller, and invite an operator. Open the activation link in another browser profile, set a password, and sign in at `/operator`. Use the QR link in a customer profile, select Teller, and call the ticket from `/operator`. For the real-time wallboard, use `/layar` with the same `tenant` and `branch` query parameters as the QR link.
+
+The demo uses two independent datasets. Admin setup illustrates the forms with local browser storage. The QR and operator demo use the built-in queue fixtures.
 
 ## Local API mode
 
