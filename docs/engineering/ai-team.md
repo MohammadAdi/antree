@@ -6,7 +6,7 @@ Read [AGENTS.md](../../AGENTS.md) before assigning a role. Use the relevant cust
 | --- | --- |
 | Orchestrator / Principal Engineer | [Profile](../../.codex/agents/orchestrator.toml) |
 | Business Analyst / Product Manager | [Profile](../../.codex/agents/product-analyst.toml) |
-| UI/UX Designer | [Profile](../../.codex/agents/ux-designer.toml) |
+| Senior UI/UX Designer | [Profile](../../.codex/agents/ux-designer.toml) |
 | Backend Engineer | [Profile](../../.codex/agents/backend-engineer.toml) |
 | Frontend Engineer | [Profile](../../.codex/agents/frontend-engineer.toml) |
 | QA / Security Engineer | [Profile](../../.codex/agents/qa-security.toml) |

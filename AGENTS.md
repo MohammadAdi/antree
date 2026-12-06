@@ -17,6 +17,7 @@
 ## Development workflow and coding standards
 
 - Inspect the base and working tree. Preserve existing work and trace changes to approved requirements and acceptance criteria. Use focused review branches and PRs.
+- Apply the [UI and UX standards](docs/design/ui-ux-standards.md) for design, frontend implementation, and QA review.
 - Keep controllers thin, module ownership explicit, and interfaces small. Make invariant-changing writes atomic and specify retry behavior. Keep business rules in the owning module.
 - Derive tenant scope from verified identity or narrowly scoped public credentials. Verify branch access server-side and scope queries, writes, and SignalR delivery. Minimize customer data and exclude secrets and live payloads from the repository and logs.
 - Exercise domain transitions, PostgreSQL behavior and concurrency, tenant and branch isolation, and changed user journeys as applicable. Report checks and gaps using the [Definition of Done](docs/engineering/definition-of-done.md).
@@ -24,7 +25,7 @@
 
 ## Collaboration and approval
 
-- After grooming, publish the Product Analyst flow and UI/UX wireframes on the sprint prototype branch for Product Owner review. Follow the [design review workflow](docs/engineering/development-and-deployment.md#grooming-and-design-review).
+- After grooming, publish the Product Analyst flow and Senior UI/UX Designer wireframes on the sprint prototype branch for Product Owner review. Follow the [design review workflow](docs/engineering/development-and-deployment.md#grooming-and-design-review).
 - The orchestrator owns integration. When delegation is authorized, give specialists a revision, exclusive write scope, acceptance criteria, and required reading. Specialists return changes, verification evidence, and open decisions.
 - Obtain Product Owner approval before frontend prototyping or changes to requirements, business rules, or MVP scope. Backend implementation requires approval of both the frontend prototype and business requirements. Obtain appropriate human approval for paid services, production deployments, destructive operations, and changes to accepted architecture or security decisions.
 - Foundation work covers documentation, role profiles, and skills. Application code, framework scaffolding, migrations, infrastructure provisioning, and direct pushes to main are outside this phase. Wait for Product Owner approval before implementation.
