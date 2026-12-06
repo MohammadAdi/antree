@@ -193,7 +193,7 @@
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
 .branches small svg { display: inline; vertical-align: middle; }
 .branches li:first-child { border-top: 0; }
-@media (max-width: 900px), (max-width: 1024px) and (hover: none) {
+@media (max-width: 680px) {
   .layout, .layout.collapsed { display: block; }
   .sidebar { display: none; }
   .mobileHeader { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -212,3 +212,29 @@
   .panel, .hero { padding: 16px; }
   .branches { padding: 0; }
 }
+
+.spinner { flex: none; animation: request-spin .85s linear infinite; }
+@keyframes request-spin { to { transform: rotate(360deg); } }
+.app button[aria-busy="true"], .app button:disabled { cursor: wait; }
+.services button strong { display: inline-flex; align-items: center; gap: 7px; }
+.toast {
+  position: fixed;
+  z-index: 10;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(390px, calc(100% - 32px));
+  padding: 10px 12px 10px 16px;
+  border: 1px solid #a7c4b5;
+  border-radius: 12px;
+  background: #fff;
+  color: #183c30;
+  box-shadow: 0 8px 24px #183c3026;
+}
+.toast[data-kind="error"] { color: #84241d; border-color: #e6aaa3; }
+.toast button { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+@media print { .toast { display: none !important; } }
