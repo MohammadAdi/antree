@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  Building2, Check, ChevronLeft, ChevronRight, Landmark, LayoutDashboard, Menu, Monitor,
+  Building2, ChevronLeft, ChevronRight, Landmark, LayoutDashboard, LoaderCircle, Menu, Monitor,
   MapPin, Palette, Plus, Printer, Ticket as TicketIcon, X,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -98,12 +98,46 @@ function useDemoData() {
 
   function update(change: (current: DemoData) => DemoData) {
     const next = change(readDemo(latest.current));
+    window.localStorage.setItem(demoKey, JSON.stringify(next));
     latest.current = next;
-    try { window.localStorage.setItem(demoKey, JSON.stringify(next)); } catch { /* Keep the current session usable. */ }
     setData(next);
   }
 
   return [data, update, ready] as const;
+}
+
+type Action = "company" | "branch" | "issue" | "call" | "print";
+type Feedback = { kind: "success" | "error"; message: string };
+
+function usePrototypeRequest() {
+  const [pending, setPending] = useState<Action>();
+  const [feedback, setFeedback] = useState<Feedback>();
+  const busy = useRef(false);
+
+  async function run(action: Action, work: () => void | Promise<void>, success: string, failure: string) {
+    if (busy.current) return false;
+    busy.current = true;
+    setPending(action);
+    setFeedback(undefined);
+    try {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 340));
+      await work();
+      setFeedback({ kind: "success", message: success });
+      return true;
+    } catch {
+      setFeedback({ kind: "error", message: failure });
+      return false;
+    } finally {
+      busy.current = false;
+      setPending(undefined);
+    }
+  }
+
+  return { pending, feedback, run, dismiss: () => setFeedback(undefined) };
+}
+
+function RequestLabel({ pending, idle, loading }: { pending: boolean; idle: string; loading: string }) {
+  return pending ? <><LoaderCircle size={18} className={styles.spinner} aria-hidden="true" />{loading}</> : idle;
 }
 
 function Brand({ company, detail }: { company: Company; detail?: string }) {
@@ -179,23 +213,20 @@ function OwnerAnalytics({ data }: { data: DemoData }) {
   );
 }
 
-function CompanyProfile({ company, save }: { company: Company; save: (company: Company) => void }) {
+function CompanyProfile({ company, save, pending }: { company: Company; save: (company: Company) => Promise<boolean>; pending: boolean }) {
   const [draft, setDraft] = useState(company);
-  const [notice, setNotice] = useState("");
   const [logoError, setLogoError] = useState("");
   const [logoLoading, setLogoLoading] = useState(false);
   const logoVersion = useRef(0);
 
   function update<Key extends keyof Company>(key: Key, value: Company[Key]) {
     setDraft((current) => ({ ...current, [key]: value }));
-    setNotice("");
   }
 
   function loadLogo(file: File | undefined) {
     const request = ++logoVersion.current;
     setLogoLoading(false);
     setLogoError("");
-    setNotice("");
     if (!file) return;
     if (file.size > 2_000_000 || !/^image\/(png|jpeg|webp)$/.test(file.type)) {
       setLogoError("Unggah logo PNG, JPG, atau WebP hingga 2 MB.");
@@ -216,7 +247,7 @@ function CompanyProfile({ company, save }: { company: Company; save: (company: C
     reader.readAsDataURL(file);
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = draft.name.trim();
     if (!name || logoError || logoLoading) return;
@@ -224,15 +255,13 @@ function CompanyProfile({ company, save }: { company: Company; save: (company: C
       ...draft, name, type: draft.type.trim(), address: draft.address.trim(), phone: draft.phone.trim(),
       email: draft.email.trim(), website: draft.website.trim(),
     };
-    save(updated);
-    setDraft(updated);
-    setNotice("Profil perusahaan disimpan dalam simulasi.");
+    if (await save(updated)) setDraft(updated);
   }
 
   return (
     <>
       <div className={styles.pageHeading}><h1>Profil Company</h1><p className={styles.muted}>Identitas, kontak, dan tampilan perusahaan.</p></div>
-      <form className={styles.formStack} onSubmit={submit}>
+      <form className={styles.formStack} onSubmit={submit} aria-busy={pending}>
         <section className={styles.panel}>
           <h2>Identitas perusahaan</h2>
           <label>Nama perusahaan<input name="name" value={draft.name} onChange={(event) => update("name", event.target.value)} required maxLength={70} /></label>
@@ -252,8 +281,9 @@ function CompanyProfile({ company, save }: { company: Company; save: (company: C
           <h2>Branding</h2>
           <label>Logo perusahaan (opsional)<input name="logo" type="file" accept="image/png,image/jpeg,image/webp"
             aria-describedby={logoError ? "logo-error" : "logo-hint"} aria-invalid={logoError ? true : undefined}
-            onChange={(event) => loadLogo(event.target.files?.[0])} /></label>
+            disabled={pending} onChange={(event) => loadLogo(event.target.files?.[0])} /></label>
           <p className={styles.hint} id="logo-hint">PNG, JPG, atau WebP hingga 2 MB.</p>
+          {logoLoading && <p role="status">Memuat logo…</p>}
           {logoError && <p id="logo-error" className={styles.formError} role="alert">{logoError}</p>}
           <label>Tema<select name="theme" value={draft.theme} onChange={(event) => update("theme", event.target.value as Company["theme"])}>
             {Object.keys(themes).map((option) => <option key={option}>{option}</option>)}
@@ -263,15 +293,16 @@ function CompanyProfile({ company, save }: { company: Company; save: (company: C
             <Brand company={{ ...draft, name: draft.name.trim() || company.name }} />
           </div>
         </section>
-        {notice && <p role="status" className={styles.muted}>{notice}</p>}
-        <button className={styles.primary} type="submit" disabled={!draft.name.trim() || !!logoError || logoLoading}>Simpan perubahan</button>
+        <button className={styles.primary} type="submit" disabled={pending || !draft.name.trim() || !!logoError || logoLoading}>
+          <RequestLabel pending={pending} idle="Simpan perubahan" loading="Menyimpan profil…" />
+        </button>
       </form>
     </>
   );
 }
 
-function BranchEditor({ branch, company, adding, save, back, backLabel }: {
-  branch: Branch; company: string; adding: boolean; save: (branch: Branch) => void; back: () => void; backLabel: string;
+function BranchEditor({ branch, company, adding, save, back, backLabel, pending }: {
+  branch: Branch; company: string; adding: boolean; save: (branch: Branch) => Promise<boolean>; back: () => void; backLabel: string; pending: boolean;
 }) {
   const [notice, setNotice] = useState("");
   const inputs = [
@@ -290,12 +321,12 @@ function BranchEditor({ branch, company, adding, save, back, backLabel }: {
       setNotice("Nama cabang wajib diisi.");
       return;
     }
-    save({
+    setNotice("");
+    void save({
       id: adding ? crypto.randomUUID() : branch.id,
       name, location: field("location"), address: field("address"),
       phone: field("phone"), email: field("email"), hours: field("hours"),
     });
-    setNotice("Pengaturan cabang disimpan dalam simulasi.");
   }
 
   return (
@@ -304,7 +335,7 @@ function BranchEditor({ branch, company, adding, save, back, backLabel }: {
       <div className={styles.pageHeading}><h1>{adding ? "Tambah Cabang" : "Profil Cabang"}</h1>
         <p className={styles.muted}>{adding ? company : `${company} · ${branch.name}`}</p>
       </div>
-      <form className={styles.formStack} onSubmit={submit}>
+      <form className={styles.formStack} onSubmit={submit} aria-busy={pending}>
         <section className={styles.panel}>
           <h2>Informasi cabang</h2>
           <label>Nama cabang<input required name="name" maxLength={70} defaultValue={adding ? "" : branch.name} /></label>
@@ -317,8 +348,10 @@ function BranchEditor({ branch, company, adding, save, back, backLabel }: {
             placeholder="Senin–Jumat, 08.00–16.00 WIB" defaultValue={adding ? "" : branch.hours} /></label>
           <p className={styles.hint} id="hours-hint">Kosongkan jika jadwal belum diatur.</p>
         </section>
-        {notice && <p role="status" className={styles.muted}>{notice}</p>}
-        <button className={styles.primary} type="submit">{adding ? "Tambah Cabang" : "Simpan perubahan"}</button>
+        {notice && <p role="alert" className={styles.formError}>{notice}</p>}
+        <button className={styles.primary} type="submit" disabled={pending}>
+          <RequestLabel pending={pending} idle={adding ? "Tambah Cabang" : "Simpan perubahan"} loading="Menyimpan cabang…" />
+        </button>
       </form>
     </>
   );
@@ -331,16 +364,15 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
   const [branchId, setBranchId] = useState(initialBranches[0].id);
   const [adding, setAdding] = useState(false);
   const [printerReady, setPrinterReady] = useState(false);
-  const [notice, setNotice] = useState("");
+  const { pending, feedback, run, dismiss } = usePrototypeRequest();
   const drawer = useRef<HTMLDialogElement>(null);
   const { company, branches, tickets } = data;
   const isOwner = entry === "owner";
   const isStaff = entry === "branch-admin";
   const isPublic = view === "ambil" || view === "layar";
   const selectedBranch = branches.find((item) => item.id === (isOwner ? branchId : publicBranchId ?? initialBranches[0].id));
-  if (publicBranchId && !selectedBranch) return ready
-    ? <p role="alert" className={styles.empty}>Cabang simulasi tidak ditemukan.</p>
-    : <p role="status" className={styles.loading}>Memuat prototipe…</p>;
+  if (!ready) return <p role="status" className={styles.loading}>Memuat prototipe…</p>;
+  if (publicBranchId && !selectedBranch) return <p role="alert" className={styles.empty}>Cabang simulasi tidak ditemukan.</p>;
   const branch = selectedBranch ?? branches[0];
   const activeTicket = tickets[branch.id];
   const activeCall = activeTicket?.called ? activeTicket : undefined;
@@ -348,46 +380,51 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
 
   function navigate(next: View) {
     setView(next);
-    setNotice("");
+    dismiss();
     drawer.current?.close();
   }
 
-  function saveBranch(updated: Branch) {
-    if (!isOwner && (!isStaff || adding || updated.id !== branch.id)) return;
-    updateData((current) => ({
-      ...current,
-      branches: adding ? [...current.branches, updated] : current.branches.map((item) => item.id === updated.id ? updated : item),
-    }));
-    if (adding) {
-      setBranchId(updated.id);
-      setAdding(false);
-      setNotice("Cabang ditambahkan dalam simulasi.");
-      setView("branches");
-    }
+  async function saveBranch(updated: Branch) {
+    return run("branch", () => {
+      if (!isOwner && (!isStaff || adding || updated.id !== branch.id)) throw new Error("Branch access denied.");
+      updateData((current) => ({
+        ...current,
+        branches: adding ? [...current.branches, updated] : current.branches.map((item) => item.id === updated.id ? updated : item),
+      }));
+      if (adding) {
+        setBranchId(updated.id);
+        setAdding(false);
+        setView("branches");
+      }
+    }, adding ? "Cabang berhasil ditambahkan." : "Profil cabang berhasil disimpan.",
+    "Cabang belum tersimpan. Coba lagi.");
   }
 
   function issue(service: typeof services[number]) {
     if (activeTicket) return;
-    const id = crypto.randomUUID();
-    const time = new Date().toISOString();
-    const number = `${service.prefix}-001`;
-    const tracking = new URL("/prototype/sprint-2/ticket", window.location.origin);
-    tracking.hash = new URLSearchParams({
-      id, number, company: company.name, branch: branch.name, service: service.name, time,
-    }).toString();
-    const issued: Ticket = { id, number, service, time, company: company.name, branch: branch.name, trackingUrl: tracking.href, called: false };
-    updateData((current) => current.tickets[branch.id] ? current : {
-      ...current, tickets: { ...current.tickets, [branch.id]: issued },
-    });
-    setNotice("");
+    void run("issue", () => {
+      const id = crypto.randomUUID();
+      const time = new Date().toISOString();
+      const number = `${service.prefix}-001`;
+      const tracking = new URL("/prototype/sprint-2/ticket", window.location.origin);
+      tracking.hash = new URLSearchParams({
+        id, number, company: company.name, branch: branch.name, service: service.name, time,
+      }).toString();
+      const issued: Ticket = { id, number, service, time, company: company.name, branch: branch.name, trackingUrl: tracking.href, called: false };
+      updateData((current) => current.tickets[branch.id] ? current : {
+        ...current, tickets: { ...current.tickets, [branch.id]: issued },
+      });
+    }, "Nomor antrean berhasil diambil.", "Nomor antrean belum berhasil diambil. Coba lagi.");
   }
 
   function call() {
     if (!activeTicket) return;
-    updateData((current) => ({ ...current, tickets: {
-      ...current.tickets, [branch.id]: { ...activeTicket, called: true },
-    } }));
-    try { window.localStorage.setItem(callKey(activeTicket.id), "called"); } catch { /* The open demo still shows the call. */ }
+    void run("call", () => {
+      updateData((current) => ({ ...current, tickets: {
+        ...current.tickets, [branch.id]: { ...activeTicket, called: true },
+      } }));
+      try { window.localStorage.setItem(callKey(activeTicket.id), "called"); } catch { /* The wallboard still shows the call. */ }
+    }, "Nomor antrean berhasil dipanggil.", "Panggilan belum berhasil. Coba lagi.");
   }
 
   const brand = <Brand company={company} detail={isOwner ? "Owner" : branch.name} />;
@@ -448,7 +485,6 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
               </button>
             </div>
             <p className={styles.muted}>Kelola identitas, kontak, dan jam operasional setiap cabang.</p>
-            {notice && <p role="status" className={styles.muted}>{notice}</p>}
             <ul className={`${styles.panel} ${styles.branches}`} aria-label="Daftar cabang">
               {branches.map((item) => <li key={item.id}>
                 <div><strong>{item.name}</strong><small><MapPin size={14} aria-hidden="true" /> {item.location || "Lokasi belum diisi"}</small>
@@ -463,9 +499,11 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
           </>}
 
           {view === "company" && isOwner && <CompanyProfile company={company}
-            save={(updated) => updateData((current) => ({ ...current, company: updated }))} />}
+            pending={pending === "company"} save={(updated) => run("company",
+              () => updateData((current) => ({ ...current, company: updated })),
+              "Profil perusahaan berhasil disimpan.", "Profil perusahaan belum tersimpan. Coba lagi.")} />}
           {view === "branch" && (isOwner || isStaff) && <BranchEditor key={`${adding}-${branch.id}`}
-            branch={branch} company={company.name} adding={isOwner && adding} save={saveBranch}
+            branch={branch} company={company.name} adding={isOwner && adding} save={saveBranch} pending={pending === "branch"}
             backLabel={isOwner ? "Manajemen Cabang" : "Operasional Cabang"}
             back={() => navigate(isOwner ? "branches" : "operations")} />}
 
@@ -505,20 +543,22 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
               </article>
               <div className={styles.ticketStatus}>
                 <p>{activeCall ? `Silakan menuju ${activeTicket.service.counter}` : "Menunggu panggilan"}</p>
-                {printerReady && <button className={styles.primary} type="button" onClick={() => setNotice("Simulasi · Tiket dikirim ke printer")}>
-                  <Printer size={18} aria-hidden="true" /> Cetak tiket
+                {printerReady && <button className={styles.primary} type="button" disabled={!!pending} aria-busy={pending === "print"} onClick={() => void run("print", () => {
+                  if (!printerReady) throw new Error("Printer unavailable.");
+                }, "Simulasi · Tiket dikirim ke printer.", "Tiket belum terkirim. Coba lagi.")}>
+                  <RequestLabel pending={pending === "print"} idle="Cetak tiket" loading="Mengirim tiket…" />
                 </button>}
               </div>
             </> : <>
               <h1>Ambil Antrean</h1>
               <div className={styles.services}>
-                {services.map((service) => <button key={service.prefix} type="button" onClick={() => issue(service)} className={styles.panel}>
-                  <TicketIcon size={24} aria-hidden="true" /><strong>Ambil nomor {service.name}</strong><ChevronRight size={18} aria-hidden="true" />
+                {services.map((service) => <button key={service.prefix} type="button" disabled={!!pending} aria-busy={pending === "issue"} onClick={() => issue(service)} className={styles.panel}>
+                  <TicketIcon size={24} aria-hidden="true" /><strong><RequestLabel pending={pending === "issue"} idle={`Ambil nomor ${service.name}`} loading="Mengambil nomor…" /></strong><ChevronRight size={18} aria-hidden="true" />
                 </button>)}
               </div>
             </>}
-            <p role="status" className={styles.printer}><Printer size={19} aria-hidden="true" /> {notice || (printerReady ? "Printer siap · simulasi" : "Printer tidak terhubung")}</p>
-            <button type="button" className={styles.secondary} onClick={() => { setPrinterReady(!printerReady); setNotice(""); }}>
+            <p role="status" className={styles.printer}><Printer size={19} aria-hidden="true" /> {printerReady ? "Printer siap · simulasi" : "Printer tidak terhubung"}</p>
+            <button type="button" className={styles.secondary} disabled={pending === "print"} onClick={() => { setPrinterReady(!printerReady); dismiss(); }}>
               {printerReady ? "Simulasikan printer terputus" : "Simulasikan printer siap"}
             </button>
           </section>}
@@ -531,12 +571,16 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
               <strong>{activeCall?.number ?? "—"}</strong>
               <h2>{activeCall?.service.counter ?? "Menunggu panggilan"}</h2>
             </div>
-            {isStaff && activeTicket && !activeCall && <button className={styles.secondary} type="button" onClick={call}>
-              <Check size={18} aria-hidden="true" /> Simulasikan panggilan {activeTicket.number}
+            {isStaff && activeTicket && !activeCall && <button className={styles.secondary} type="button" disabled={!!pending} aria-busy={pending === "call"} onClick={call}>
+              <RequestLabel pending={pending === "call"} idle={`Simulasikan panggilan ${activeTicket.number}`} loading="Memanggil antrean…" />
             </button>}
           </section>}
         </main>
       </div>
+      {feedback && <div className={styles.toast} data-kind={feedback.kind}>
+        <p role={feedback.kind === "error" ? "alert" : "status"}>{feedback.message}</p>
+        <button type="button" aria-label="Tutup notifikasi" onClick={dismiss}><X size={18} aria-hidden="true" /></button>
+      </div>}
     </div>
   );
 }
