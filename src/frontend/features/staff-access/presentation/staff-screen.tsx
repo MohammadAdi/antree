@@ -2,16 +2,17 @@ import Link from "next/link";
 import { ArrowLeft, Building2, Ticket } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { StaffAccessError, type StaffAccess, type StaffCredentials } from "../application/staff-access";
-import type { StaffSession } from "../domain/staff-session";
+import type { BranchStaffSession, OwnerSession, StaffSession } from "../domain/staff-session";
 
 export function StaffScreen({
-  demo, access, audience = "admin", adminContent, operatorContent,
+  demo, access, audience = "admin", adminContent, operatorContent, ownerContent,
 }: {
   demo: boolean;
   access: StaffAccess;
   audience?: "admin" | "operator";
-  adminContent?: (session: StaffSession, onSessionExpired: () => void) => ReactNode;
-  operatorContent?: (session: StaffSession) => ReactNode;
+  ownerContent?: (session: OwnerSession, onSessionExpired: () => void, signOut: () => void) => ReactNode;
+  adminContent?: (session: BranchStaffSession, onSessionExpired: () => void) => ReactNode;
+  operatorContent?: (session: BranchStaffSession) => ReactNode;
 }) {
   const [session, setSession] = useState<StaffSession | null>();
   const [sessionError, setSessionError] = useState(false);
@@ -94,6 +95,10 @@ export function StaffScreen({
       activeAction.current = false;
       setAction(null);
     }
+  }
+
+  if (session?.role === "owner" && audience === "admin" && ownerContent && !sessionError && action !== "sign-out") {
+    return <>{error && <p className="alert" role="alert">{error}</p>}{ownerContent(session, clearSession, () => void signOut())}</>;
   }
 
   const canManage = session?.role === "branchAdmin" && audience === "admin";

@@ -64,7 +64,7 @@ public sealed class BranchOperatorsController(
     private QueueScope Scope()
     {
         var staff = StaffAuthentication.Scope(User);
-        return new QueueScope(staff.TenantId, staff.BranchId);
+        return new QueueScope(staff.TenantId, staff.BranchId.GetValueOrDefault());
     }
 }
 
@@ -101,7 +101,7 @@ public sealed class AssignedCounterController(ISender sender, IAntiforgery antif
     {
         var staff = StaffAuthentication.Scope(User);
         if (staff.CounterId is not Guid id) return Forbid();
-        var counter = await sender.Send(new GetCounter(new QueueScope(staff.TenantId, staff.BranchId), id), ct);
+        var counter = await sender.Send(new GetCounter(new QueueScope(staff.TenantId, staff.BranchId.GetValueOrDefault()), id), ct);
         return counter is null ? NotFound() : Ok(counter);
     }
 
@@ -112,7 +112,7 @@ public sealed class AssignedCounterController(ISender sender, IAntiforgery antif
         var staff = StaffAuthentication.Scope(User);
         if (staff.CounterId is not Guid id) return Forbid();
 
-        var command = new CallNext(new QueueScope(staff.TenantId, staff.BranchId), id, input.RequestId);
+        var command = new CallNext(new QueueScope(staff.TenantId, staff.BranchId.GetValueOrDefault()), id, input.RequestId);
         var validation = await validator.ValidateAsync(command, ct);
         if (!validation.IsValid) return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
 
@@ -129,7 +129,7 @@ public sealed class AssignedCounterController(ISender sender, IAntiforgery antif
         var staff = StaffAuthentication.Scope(User);
         if (staff.CounterId is not Guid id) return Forbid();
 
-        var result = await sender.Send(new CompleteTicket(new QueueScope(staff.TenantId, staff.BranchId), id, ticketId), ct);
+        var result = await sender.Send(new CompleteTicket(new QueueScope(staff.TenantId, staff.BranchId.GetValueOrDefault()), id, ticketId), ct);
         return result.Ticket is null ? NotFound() : Ok(result.Ticket);
     }
 }

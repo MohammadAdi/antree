@@ -32,16 +32,139 @@ namespace Antree.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasDefaultValue("")
+                        .HasColumnName("address");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasDefaultValue("")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Hours")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)")
+                        .HasDefaultValue("")
+                        .HasColumnName("hours");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasDefaultValue("")
+                        .HasColumnName("location");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasDefaultValue("")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasDefaultValue("Asia/Jakarta")
+                        .HasColumnName("time_zone");
+
                     b.HasKey("TenantId", "Id")
                         .HasName("pk_branches");
 
                     b.ToTable("branches", (string)null);
+                });
+
+            modelBuilder.Entity("Antree.Domain.Company", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasDefaultValue("")
+                        .HasColumnName("address");
+
+                    b.Property<string>("CompanyType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(70)
+                        .HasColumnType("character varying(70)")
+                        .HasDefaultValue("")
+                        .HasColumnName("company_type");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasDefaultValue("")
+                        .HasColumnName("email");
+
+                    b.Property<string>("LogoUrl")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasDefaultValue("")
+                        .HasColumnName("logo_url");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasDefaultValue("")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("green")
+                        .HasColumnName("theme");
+
+                    b.Property<string>("Website")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasDefaultValue("")
+                        .HasColumnName("website");
+
+                    b.HasKey("TenantId")
+                        .HasName("pk_companies");
+
+                    b.ToTable("companies", (string)null);
                 });
 
             modelBuilder.Entity("Antree.Domain.Counter", b =>
@@ -133,7 +256,7 @@ namespace Antree.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("activation_expires_at");
 
-                    b.Property<Guid>("BranchId")
+                    b.Property<Guid?>("BranchId")
                         .HasColumnType("uuid")
                         .HasColumnName("branch_id");
 
@@ -186,7 +309,10 @@ namespace Antree.Infrastructure.Migrations
                     b.HasIndex("TenantId", "BranchId", "CounterId")
                         .HasDatabaseName("ix_staff_accounts_tenant_id_branch_id_counter_id");
 
-                    b.ToTable("staff_accounts", (string)null);
+                    b.ToTable("staff_accounts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_staff_accounts_scope", "(role = 'Owner' AND branch_id IS NULL AND counter_id IS NULL) OR (role <> 'Owner' AND branch_id IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Antree.Domain.StaffSession", b =>
@@ -235,6 +361,10 @@ namespace Antree.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("called_at");
 
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
                     b.Property<Guid?>("CounterId")
                         .HasColumnType("uuid")
                         .HasColumnName("counter_id");
@@ -278,6 +408,15 @@ namespace Antree.Infrastructure.Migrations
 
                     b.HasKey("TenantId", "BranchId", "Id")
                         .HasName("pk_tickets");
+
+                    b.HasIndex("TenantId", "CalledAt")
+                        .HasDatabaseName("ix_tickets_tenant_id_called_at");
+
+                    b.HasIndex("TenantId", "CompletedAt")
+                        .HasDatabaseName("ix_tickets_tenant_id_completed_at");
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .HasDatabaseName("ix_tickets_tenant_id_created_at");
 
                     b.HasIndex("TenantId", "BranchId", "CounterId")
                         .IsUnique()
@@ -330,8 +469,6 @@ namespace Antree.Infrastructure.Migrations
                     b.HasOne("Antree.Domain.Branch", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "BranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_staff_accounts_branches_tenant_id_branch_id");
 
                     b.HasOne("Antree.Domain.Counter", null)

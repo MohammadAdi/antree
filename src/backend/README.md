@@ -98,3 +98,26 @@ With Node.js 22 or later, run `node tests/backend/realtime.mjs` after the HTTP i
 For the staff regression, use only a synthetic local database. Provision `admin@example.invalid` in the Menteng fixture branch through the bootstrap command. Load [staff_fixture.sql](../../tests/backend/staff_fixture.sql) to add the synthetic operator for the same branch. Both fixture accounts use the test password. Set `ANTREE_STAFF_TEST_PASSWORD` for the test process and run `python3 tests/backend/staff_access.py`. The test checks generic credential rejection, CSRF, tenant and branch scope, role enforcement, and server-side sign-out.
 
 For `python3 tests/backend/branch_admin.py`, use a separate, freshly migrated database. Load only the three branch rows at the start of `seed.sql`. Provision `admin@example.invalid` in Menteng and `other-admin@example.invalid` in Kemang with the same synthetic `ANTREE_STAFF_TEST_PASSWORD`. The test creates the services, counters, and operator accounts and checks activation, access revocation, concurrent calls, and branch isolation.
+
+## Company and branch profiles
+
+Apply all migrations before provisioning an Owner. In a trusted terminal, set `ANTREE_BOOTSTRAP_TENANT_ID`, `ANTREE_BOOTSTRAP_COMPANY_NAME`, `ANTREE_BOOTSTRAP_OWNER_EMAIL`, and `ANTREE_BOOTSTRAP_OWNER_PASSWORD` in the process environment. Use a password of at least 12 characters and remove it from the environment after provisioning.
+
+```sh
+dotnet run --project src/backend/Antree.Api -- --provision-owner
+```
+
+The command creates the Company when necessary and adds the Owner. An Owner session has a Company scope and null branch fields. Use the Branch Admin bootstrap command with the new branch ID when a new branch needs its first admin.
+
+| Route | Scope |
+| --- | --- |
+| `GET/PUT /api/staff/owner/company` | Owner's Company profile, optional HTTPS logo URL, and theme |
+| `GET/POST /api/staff/owner/branches` | List branches or create a branch in the Owner's Company |
+| `PUT /api/staff/owner/branches/{branchId}` | Update a branch in the Owner's Company |
+| `GET/PUT /api/staff/admin/branch-profile` | Branch Admin's assigned branch |
+| `GET /api/staff/owner/analytics?from=YYYY-MM-DD&to=YYYY-MM-DD&branchId={id}` | Owner's aggregate daily and branch counts for up to 31 inclusive days |
+| `GET /api/tenants/{tenantId}/branches/{branchId}/identity` | Public Company name, logo URL, theme, branch name, and time zone |
+
+Analytics assigns issued, called, and completed events to the calendar date in the branch time zone. Average wait and nearest-rank P90 use the time from issue to first call. Historical completions without a completion timestamp are excluded from period completion counts. Existing branches default to `Asia/Jakarta`.
+
+Run `python3 tests/backend/company_profiles.py` after the Branch Admin regression. Provision `owner@example.invalid` and `other-owner@example.invalid` for the two fixture tenants with the same synthetic test password before running it.

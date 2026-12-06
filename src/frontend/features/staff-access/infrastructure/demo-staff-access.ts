@@ -1,8 +1,8 @@
 import type { StaffAccess } from "../application/staff-access";
-import type { StaffSession } from "../domain/staff-session";
+import type { BranchStaffSession } from "../domain/staff-session";
 
 const sessionKey = "antree:demo:staff";
-export const demoStaffSession: StaffSession = {
+export const demoStaffSession: BranchStaffSession = {
   id: "demo-admin",
   role: "branchAdmin",
   tenantId: "demo",

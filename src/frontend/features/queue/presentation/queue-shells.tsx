@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Building2, CircleHelp, LayoutDashboard, MapPin, Monitor, Ticket as TicketIcon } from "lucide-react";
+import type { BranchIdentity } from "../domain/queue";
 import type { ReactNode } from "react";
 
 export function Brand({ light = false }: { light?: boolean }) {
@@ -55,10 +56,19 @@ export function OperatorShell({ demo, children }: { demo: boolean; children: Rea
   );
 }
 
-export function PublicShell({ display, demo, children }: { display: boolean; demo: boolean; children: ReactNode }) {
+export function PublicShell({ display, demo, identity, children }: { display: boolean; demo: boolean; identity?: BranchIdentity; children: ReactNode }) {
   return (
-    <div className={display ? "public-shell display-shell" : "public-shell"}>
-      <header className="public-header"><Brand light={display} /><Link href="/" className="back-link"><ArrowLeft size={16} /> Dasbor</Link></header>
+    <div className={display ? "public-shell display-shell" : "public-shell"} data-company-theme={identity?.theme}>
+      <header className="public-header">
+        {identity ? <div className="public-company">
+          <span className="brand-icon">{identity.logoUrl
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img alt="" src={identity.logoUrl} referrerPolicy="no-referrer" />
+            : <Building2 size={21} aria-hidden="true" />}</span>
+          <div><strong>{identity.companyName}</strong><small>{identity.branchName}</small></div>
+        </div> : <Brand light={display} />}
+        {demo && <Link href="/" className="back-link"><ArrowLeft size={16} /> Dashboard</Link>}
+      </header>
       <main className="public-content">{children}</main>
       {demo && <footer className="public-footer">Mode demo · Data disimpan di browser ini</footer>}
     </div>

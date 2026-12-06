@@ -193,3 +193,18 @@ td { color: #485d56; }
 .staff-counter-details { display: grid; gap: 8px; }
 .staff-counter-details h2 { font-size: 18px; }
 .staff-counter-number { font-weight: 750; font-size: 36px; color: var(--teal); }
+
+.public-company { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.public-company small { display: block; }
+.public-company .brand-icon { flex: none; background: var(--company-accent, #12624f); }
+.public-company img { width: 28px; height: 28px; object-fit: contain; }
+[data-company-theme="blue"] { --company-accent: #2454a1; }
+[data-company-theme="neutral"] { --company-accent: #484357; }
+.display-shell[data-company-theme] .display-current {
+  background: var(--company-accent, #12624f);
+  border-color: var(--company-accent, #12624f);
+}
+.queue-service-cards { display: grid; gap: 10px; margin-top: 16px; }
+.queue-service-cards .button { margin-top: 0; min-height: 48px; text-align: left; color: var(--company-accent, #12624f); }
+.queue-service-cards .button span { flex: 1; overflow-wrap: anywhere; }
+.queue-notice { padding: 8px; border-radius: 8px; background: #e1f1e8; }

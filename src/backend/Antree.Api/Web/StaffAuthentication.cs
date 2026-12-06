@@ -20,8 +20,8 @@ internal static class StaffAuthentication
             new Claim(ClaimTypes.NameIdentifier, staff.Id.ToString()),
             new Claim(ClaimTypes.Role, staff.Role.ToString()),
             new Claim(TenantClaim, staff.TenantId.ToString()),
-            new Claim(BranchClaim, staff.BranchId.ToString()),
-            new Claim(BranchNameClaim, staff.BranchName),
+            new Claim(BranchClaim, staff.BranchId?.ToString() ?? ""),
+            new Claim(BranchNameClaim, staff.BranchName ?? ""),
             new Claim(CounterClaim, staff.CounterId?.ToString() ?? ""),
         ], Scheme));
 
@@ -32,8 +32,8 @@ internal static class StaffAuthentication
         new(Guid.Parse(principal.FindFirst(ClaimTypes.NameIdentifier)!.Value),
             Enum.Parse<StaffRole>(principal.FindFirst(ClaimTypes.Role)!.Value),
             Guid.Parse(principal.FindFirst(TenantClaim)!.Value),
-            Guid.Parse(principal.FindFirst(BranchClaim)!.Value),
-            principal.FindFirst(BranchNameClaim)!.Value,
+            Guid.TryParse(principal.FindFirst(BranchClaim)?.Value, out var branchId) ? branchId : null,
+            branchId == Guid.Empty ? null : principal.FindFirst(BranchNameClaim)?.Value,
             Guid.TryParse(principal.FindFirst(CounterClaim)?.Value, out var counterId) ? counterId : null);
 }
 

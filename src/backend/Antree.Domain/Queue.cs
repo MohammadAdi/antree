@@ -12,7 +12,13 @@ public sealed class Branch
 {
     public Guid TenantId { get; init; }
     public Guid Id { get; init; }
-    public required string Name { get; init; }
+    public required string Name { get; set; }
+    public string Location { get; set; } = "";
+    public string Address { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string Hours { get; set; } = "";
+    public string TimeZone { get; set; } = "Asia/Jakarta";
 }
 
 public sealed class ServiceQueue : IBranchScopedEntity
@@ -72,6 +78,7 @@ public sealed class Ticket : IBranchScopedEntity
     public string? CounterName { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? CalledAt { get; private set; }
+    public DateTimeOffset? CompletedAt { get; private set; }
 
     public void Call(Counter counter, Guid requestId, DateTimeOffset now)
     {
@@ -88,13 +95,14 @@ public sealed class Ticket : IBranchScopedEntity
         Status = TicketStatus.Called;
     }
 
-    public void Complete(Guid counterId)
+    public void Complete(Guid counterId, DateTimeOffset now)
     {
         if (Status != TicketStatus.Called || CounterId != counterId)
         {
             throw new InvalidOperationException("Only the calling counter can complete this ticket.");
         }
 
+        CompletedAt = now;
         Status = TicketStatus.Completed;
     }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "../prototype.module.css";
+import styles from "../../../../features/company-profile/presentation/workspace.module.css";
 import { arrivalDate, arrivalTime, callKey } from "../ticket-preview";
 
 type TrackingTicket = { company: string; branch: string; service: string; number: string; time: Date; called: boolean };

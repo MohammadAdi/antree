@@ -8,6 +8,9 @@ public static class ApplicationServices
     {
         services.AddMediatR(config => config.RegisterServicesFromAssemblyContaining<QueueQueryHandlers>());
         services.AddScoped<QueueCommandService>();
+        services.AddScoped<IValidator<CompanyProfile>, CompanyProfileValidator>();
+        services.AddScoped<IValidator<BranchProfileInput>, BranchProfileValidator>();
+        services.AddScoped<IValidator<GetOwnerAnalytics>, OwnerAnalyticsValidator>();
         services.AddScoped<IValidator<RegisterTicket>, RegisterTicketValidator>();
         services.AddScoped<IValidator<CallNext>, CallNextValidator>();
         services.AddScoped<IValidator<SignInStaff>, SignInStaffValidator>();

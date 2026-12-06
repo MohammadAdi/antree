@@ -17,10 +17,11 @@ export function QueueExperience({ view, scope }: {
 }) {
   const tenantId = scope?.tenantId ?? defaultTenantId;
   const branchId = scope?.branchId ?? defaultBranchId;
+  const trackingTicketId = view === "customer" ? scope?.ticketId : undefined;
   const counterId = view === "operator" ? defaultCounterId : "";
   const clients = useMemo(() => origin && tenantId && branchId && counterId !== undefined
-    ? createHttpClients({ origin, tenantId, branchId, counterId })
-    : mockClients, [tenantId, branchId, counterId]);
+    ? createHttpClients({ origin, tenantId, branchId, counterId, trackingTicketId })
+    : mockClients, [tenantId, branchId, counterId, trackingTicketId]);
 
   if (scope === null) {
     return <main className="public-content"><p className="alert" role="alert">Tautan cabang tidak valid.</p></main>;
@@ -28,5 +29,5 @@ export function QueueExperience({ view, scope }: {
   if ((scope || [origin, defaultTenantId, defaultBranchId, defaultCounterId].some(Boolean)) && clients === mockClients) {
     return <main className="public-content"><p className="alert" role="alert">Konfigurasi API antrean belum lengkap.</p></main>;
   }
-  return <QueueScreen key={`${tenantId}:${branchId}`} view={view} clients={clients} />;
+  return <QueueScreen key={`${tenantId}:${branchId}:${trackingTicketId}`} view={view} clients={clients} />;
 }

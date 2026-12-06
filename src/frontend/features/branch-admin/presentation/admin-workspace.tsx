@@ -2,13 +2,14 @@ import Link from "next/link";
 import { Building2, Check, ChevronRight, Copy, Layers3, Monitor, QrCode, UsersRound } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import type { StaffSession } from "../../staff-access/domain/staff-session";
+import { AssignedBranchProfile } from "../../company-profile/presentation/assigned-branch-profile";
+import type { BranchStaffSession } from "../../staff-access/domain/staff-session";
 import {
   BranchAdminError, type BranchAdmin, type Configuration, type Operator, type OperatorGrant,
 } from "../application/branch-admin";
 import styles from "./admin-workspace.module.css";
 
-type View = "setup" | "services" | "counters" | "operators" | "qr";
+type View = "setup" | "services" | "counters" | "operators" | "qr" | "profile";
 type Snapshot = Configuration & { operators: Operator[] };
 
 const views = [
@@ -35,7 +36,7 @@ function Entry({ title, detail, children }: { title: string; detail: string; chi
   );
 }
 
-function Registration({ demo, session, canRegister }: { demo: boolean; session: StaffSession; canRegister: boolean }) {
+function Registration({ demo, session, canRegister }: { demo: boolean; session: BranchStaffSession; canRegister: boolean }) {
   const [url, setUrl] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const query = demo ? "" : `?${new URLSearchParams({ tenant: session.tenantId, branch: session.branchId })}`;
@@ -117,10 +118,11 @@ function ActivationLink({ grant }: { grant: OperatorGrant }) {
 
 export function AdminWorkspace({ demo, session, admin, onSessionExpired }: {
   demo: boolean;
-  session: StaffSession;
+  session: BranchStaffSession;
   admin: BranchAdmin;
   onSessionExpired: () => void;
 }) {
+  const [branchName, setBranchName] = useState(session.branchName);
   const [view, setView] = useState<View>("setup");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [retry, setRetry] = useState(0);
@@ -252,7 +254,7 @@ export function AdminWorkspace({ demo, session, admin, onSessionExpired }: {
   return (
     <div className={styles.workspace}>
       <header className={styles.heading}>
-        <div className="staff-branch"><Building2 size={17} aria-hidden="true" /> <strong>{session.branchName}</strong> <span>Admin Cabang</span></div>
+        <div className="staff-branch"><Building2 size={17} aria-hidden="true" /> <strong>{branchName}</strong> <span>Admin Cabang</span></div>
         <h1 id="staff-title">Pengaturan cabang</h1>
         {demo && <p>Perubahan demo tersimpan di browser ini.</p>}
       </header>
@@ -269,7 +271,11 @@ export function AdminWorkspace({ demo, session, admin, onSessionExpired }: {
             {views.map(({ id, label }) => (
               <button key={id} type="button" aria-pressed={view === id} disabled={busy} onClick={() => navigate(id)}>{label}</button>
             ))}
+            {!demo && <button type="button" aria-pressed={view === "profile"} disabled={busy}
+              onClick={() => navigate("profile")}>Profil Cabang</button>}
           </nav>
+          {view === "profile" && <AssignedBranchProfile back={() => navigate("setup")}
+            onSessionExpired={onSessionExpired} onSaved={(branch) => setBranchName(branch.name)} />}
           {problem && <p role="alert" className="alert">{problem}</p>}
           {status && <p role="status" className={styles.status}><Check size={16} aria-hidden="true" />{status}</p>}
           {view === "setup" && (
