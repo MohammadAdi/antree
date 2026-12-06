@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import {
   Building2, Check, ChevronLeft, ChevronRight, Landmark, LayoutDashboard, Menu, Monitor,
-  Palette, Plus, Printer, Ticket as TicketIcon, X,
+  Clock3, MapPin, Palette, Plus, Printer, Ticket as TicketIcon, X,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import styles from "./prototype.module.css";
@@ -11,17 +11,20 @@ import { arrivalDate, arrivalTime, callKey } from "./ticket-preview";
 
 const themes = { Hijau: "#12624f", Biru: "#2454a1", Netral: "#484357" };
 const services = [{ name: "CS", prefix: "A", counter: "Loket CS" }, { name: "Teller", prefix: "B", counter: "Loket Teller" }];
-const initialBranches = [{ name: "Cabang Menteng", location: "Jakarta Pusat" }, { name: "Cabang Kemang", location: "Jakarta Selatan" }];
+const initialBranches = [
+  { name: "Cabang Menteng", location: "Jakarta Pusat", address: "Jalan Contoh Menteng No. 1", phone: "", email: "menteng@example.invalid", hours: "Senin–Jumat, 08.00–16.00 WIB" },
+  { name: "Cabang Kemang", location: "Jakarta Selatan", address: "Jalan Contoh Kemang No. 2", phone: "", email: "kemang@example.invalid", hours: "Senin–Jumat, 08.00–16.00 WIB" },
+];
 const staffViews = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "tenant", label: "Profil Tenant", icon: Palette },
-  { id: "branch", label: "Profil Cabang", icon: Building2 },
+  { id: "company", label: "Profil Company", icon: Palette },
+  { id: "branches", label: "Manajemen Cabang", icon: Building2 },
 ] as const;
 const publicViews = [
   { id: "ambil", label: "Ambil Antrean", icon: TicketIcon },
   { id: "layar", label: "Layar Antrean", icon: Monitor },
 ] as const;
-type View = typeof staffViews[number]["id"] | typeof publicViews[number]["id"];
+type View = typeof staffViews[number]["id"] | typeof publicViews[number]["id"] | "branch";
 type Ticket = {
   id: string;
   number: string;
@@ -60,12 +63,13 @@ export default function SprintTwoPrototype() {
   function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const name = String(data.get("name")).trim();
+    const field = (key: string) => String(data.get(key) ?? "").trim();
+    const name = field("name");
     if (!name) {
       setNotice("Nama wajib diisi.");
       return;
     }
-    if (view === "tenant") {
+    if (view === "company") {
       setCompany(name);
       setTheme(data.get("theme") as keyof typeof themes);
       const file = data.get("logo");
@@ -75,7 +79,9 @@ export default function SprintTwoPrototype() {
         reader.readAsDataURL(file);
       }
     } else {
-      const updated = { name, location: String(data.get("location")).trim() };
+      const updated = {
+        name, location: field("location"), address: field("address"), phone: field("phone"), email: field("email"), hours: field("hours"),
+      };
       setBranches(adding ? [...branches, updated] : branches.map((item, index) => index === branchId ? updated : item));
       if (adding) {
         setBranchId(branches.length);
@@ -101,12 +107,27 @@ export default function SprintTwoPrototype() {
 
   const brand = <div className={styles.brand}><span>{logo ? <img src={logo} alt="" /> : <Landmark size={22} />}</span><div><strong>{company}</strong><small>{branch.name}</small></div></div>;
   const links = [...staffViews, ...publicViews].map(({ id, label, icon: Icon }) => (
-    <button type="button" key={id} onClick={() => { if (id === "branch") setAdding(false); navigate(id); }}
-      aria-current={id === view ? "page" : undefined} aria-label={label} title={label}>
+    <button type="button" key={id} onClick={() => navigate(id)}
+      aria-current={id === view || (id === "branches" && view === "branch") ? "page" : undefined} aria-label={label} title={label}>
       <Icon size={19} aria-hidden="true" /><span>{label}</span>
     </button>
   ));
   const meta = <p className={styles.muted}>{branch.location || branch.name}</p>;
+  const waiting = Object.values(demoTickets).filter((item) => !item.called).length;
+  const total = Object.keys(demoTickets).length;
+  const statistics = [
+    { title: "Total cabang", value: branches.length, icon: Building2 },
+    { title: "Tiket diterbitkan", value: total, icon: TicketIcon },
+    { title: "Menunggu panggilan", value: waiting, icon: Clock3 },
+    { title: "Sedang dipanggil", value: total - waiting, icon: Monitor },
+  ];
+  const branchFields = [
+    { key: "location", label: "Kota atau wilayah", type: "text" },
+    { key: "address", label: "Alamat lengkap", type: "text" },
+    { key: "phone", label: "Telepon cabang", type: "tel" },
+    { key: "email", label: "Email cabang", type: "email" },
+    { key: "hours", label: "Jam operasional", type: "text" },
+  ] as const;
 
   return (
     <div className={styles.app} style={{ "--accent": themes[theme] } as React.CSSProperties}>
@@ -133,37 +154,81 @@ export default function SprintTwoPrototype() {
           </dialog>
 
           {view === "dashboard" && <>
-            <h1>Dashboard</h1>
-            <p className={styles.muted}>{company} · Owner</p>
-            <section className={styles.panel}>
-              <div className={styles.heading}><h2>Cabang</h2><button type="button" className={styles.primary}
-                onClick={() => { setAdding(true); navigate("branch"); }}><Plus size={19} /> Tambah cabang</button></div>
-              <ul className={styles.branches}>
-                {branches.map((item, index) => <li key={index}>
-                  <div><strong>{item.name}</strong><small>{item.location}</small></div>
-                  <button className={styles.secondary} type="button" onClick={() => {
-                    setBranchId(index); setAdding(false); navigate("branch");
-                  }}>Buka</button>
-                </li>)}
-              </ul>
+            <section className={styles.hero}>
+              <div>
+                <p>{company} · Owner</p>
+                <h1>Dashboard</h1>
+                <p>Kelola cabang dan pantau aktivitas antrean perusahaan dalam satu tempat.</p>
+              </div>
+              <button type="button" className={styles.secondary} onClick={() => navigate("branches")}>
+                <Building2 size={18} /> Manajemen Cabang
+              </button>
             </section>
-            <div className={styles.shortcuts}>{publicViews.map(({ id, label, icon: Icon }) =>
-              <button type="button" className={styles.panel} key={id} onClick={() => navigate(id)}><Icon size={21} />{label}<ChevronRight size={18} /></button>
-            )}</div>
+            <section aria-label="Ringkasan operasional" className={styles.statistics}>
+              {statistics.map(({ title, value, icon: Icon }) => <div className={styles.statistic} key={title}>
+                <Icon size={20} aria-hidden="true" /><span>{title}</span><strong>{value}</strong>
+              </div>)}
+            </section>
+            <section className={styles.panel}>
+              <div className={styles.heading}>
+                <div><h2>Operasional Cabang</h2><p className={styles.muted}>Pilih cabang untuk membuka halaman antrean.</p></div>
+              </div>
+              <label>Cabang yang ditampilkan
+                <select value={branchId} onChange={(event) => setBranchId(Number(event.target.value))}>
+                  {branches.map((item, index) => <option value={index} key={index}>{item.name}</option>)}
+                </select>
+              </label>
+              <div className={styles.shortcuts}>{publicViews.map(({ id, label, icon: Icon }) =>
+                <button type="button" className={styles.panel} key={id} onClick={() => navigate(id)}>
+                  <Icon size={21} aria-hidden="true" />{label}<ChevronRight size={18} aria-hidden="true" />
+                </button>
+              )}</div>
+            </section>
           </>}
 
-          {(view === "tenant" || view === "branch") && <>
-            <h1>{view === "tenant" ? "Profil Tenant" : adding ? "Tambah cabang" : "Profil Cabang"}</h1>
-            <p className={styles.muted}>{company} · {view === "branch" && !adding ? "Admin Cabang" : "Owner"}</p>
+          {view === "branches" && <>
+            <div className={styles.heading}>
+              <h1>Manajemen Cabang</h1>
+              <button type="button" className={styles.primary} onClick={() => { setAdding(true); navigate("branch"); }}>
+                <Plus size={19} /> Tambah Cabang
+              </button>
+            </div>
+            <p className={styles.muted}>Kelola identitas, kontak, dan jam operasional setiap cabang.</p>
+            <ul className={`${styles.panel} ${styles.branches}`} aria-label="Daftar cabang">
+              {branches.map((item, index) => <li key={index}>
+                <div><strong>{item.name}</strong><small><MapPin size={14} aria-hidden="true" /> {item.location || "Lokasi belum diisi"}</small>
+                  {item.address && <small>{item.address}</small>}
+                </div>
+                <button className={styles.secondary} type="button" onClick={() => {
+                  setBranchId(index); setAdding(false); navigate("branch");
+                }}>Lihat profil<span className="sr-only"> {item.name}</span></button>
+              </li>)}
+            </ul>
+          </>}
+
+          {(view === "company" || view === "branch") && <>
+            {view === "branch" && <button className={styles.back} type="button" onClick={() => navigate("branches")}>
+              <ChevronLeft size={18} aria-hidden="true" /> Manajemen Cabang
+            </button>}
+            <h1>{view === "company" ? "Profil Company" : adding ? "Tambah Cabang" : "Profil Cabang"}</h1>
+            <p className={styles.muted}>{view === "branch" && !adding ? `${company} · ${branch.name}` : company}</p>
             <form key={`${view}-${adding}-${branchId}`} className={styles.panel} onSubmit={saveProfile}>
-              <label>{view === "tenant" ? "Nama perusahaan" : "Nama cabang"}
-                <input required name="name" maxLength={70} defaultValue={view === "tenant" ? company : adding ? "" : branch.name} />
+              <h2>{view === "company" ? "Identitas Perusahaan" : "Informasi Cabang"}</h2>
+              <label>{view === "company" ? "Nama perusahaan" : "Nama cabang"}
+                <input required name="name" maxLength={70} defaultValue={view === "company" ? company : adding ? "" : branch.name} />
               </label>
-              {view === "tenant" ? <><label>Logo (opsional)<input name="logo" type="file" accept="image/png,image/jpeg,image/webp" /></label><label>Tema<select name="theme" defaultValue={theme}>
-                {Object.keys(themes).map((option) => <option key={option}>{option}</option>)}
-              </select></label></> : <label>Lokasi<input name="location" maxLength={100} defaultValue={adding ? "" : branch.location} /></label>}
+              {view === "company" ? <>
+                <label>Logo perusahaan (opsional)<input name="logo" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+                <label>Tema<select name="theme" defaultValue={theme}>
+                  {Object.keys(themes).map((option) => <option key={option}>{option}</option>)}
+                </select></label>
+              </> : <div className={styles.fields}>
+                {branchFields.map(({ key, label, type }) => <label key={key}>{label}
+                  <input name={key} type={type} maxLength={140} defaultValue={adding ? "" : branch[key]} />
+                </label>)}
+              </div>}
               {notice && <p role="status" className={styles.muted}>{notice}</p>}
-              <button className={styles.primary} type="submit">{adding ? "Tambah cabang" : "Simpan profil"}</button>
+              <button className={styles.primary} type="submit">{adding ? "Tambah Cabang" : "Simpan perubahan"}</button>
             </form>
           </>}
 
