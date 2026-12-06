@@ -35,3 +35,7 @@ The [sprint plan](../sprints/branch-admin.md) records branch provisioning and op
 ## Sprint 2 · Company, branch, and ticket experience
 
 The [groomed Sprint 2 backlog](../sprints/sprint-2-tenant-foundation.md#ordered-backlog) tracks ANT-11 through ANT-18 with priorities, accountable roles, dependencies, and acceptance criteria. Review the [design and prototype evidence](../sprints/sprint-2-tenant-foundation.md#design-review) before approving production implementation.
+
+## Sprint 3 · Branch operations and hosted pilot
+
+The [groomed Sprint 3 proposal](../sprints/sprint-3-branch-pilot.md) links ANT-05 and proposed ANT-19 through ANT-22 to the branch dashboard, daily trends, QA automation, and demo navigation. Product Owner review is pending.
