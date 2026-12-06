@@ -19,7 +19,7 @@
 ## Grooming and design review
 
 1. The Product Analyst updates the groomed stories, user flows, acceptance criteria, and unresolved decisions.
-2. The UI/UX Designer uses those flows to create wireframes for affected screens, covering relevant mobile or desktop layouts and loading, empty, and error states.
+2. The Senior UI/UX Designer uses those flows to create wireframes for affected screens, covering relevant mobile or desktop layouts and loading, empty, and error states. Apply the [UI and UX standards](../design/ui-ux-standards.md).
 3. The orchestrator checks the flow and wireframes together, then pushes one review package to the sprint's prototype branch using `prototype/<sprint>`. Link the design artifacts from the same sprint PR so reviewers can trace each screen to the backlog.
 4. Record Product Owner feedback and revisions on that branch. Begin implementation after the applicable scope and design approvals are recorded.
 

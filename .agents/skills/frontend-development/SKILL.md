@@ -5,7 +5,7 @@ description: Implement or review approved Next.js App Router journeys.
 
 # Frontend Development
 
-Read the repository's `AGENTS.md`, docs/design/README.md, and the applicable prototype interface or approved API contract when available. Apply the current phase gate before editing.
+Read the repository's `AGENTS.md`, the [UI and UX standards](../../../docs/design/ui-ux-standards.md), and the applicable prototype interface or approved API contract when available. Apply the current phase gate before editing.
 
 ## Procedure
 
