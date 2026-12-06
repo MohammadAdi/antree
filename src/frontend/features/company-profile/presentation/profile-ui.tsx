@@ -298,4 +298,3 @@ export function BranchEditor({ branch, company, adding, save, back, backLabel, p
     </>
   );
 }
-
