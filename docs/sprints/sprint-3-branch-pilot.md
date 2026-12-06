@@ -44,6 +44,7 @@
 ### ANT-05 · Hosted pilot
 
 - Use one approved Company and one branch with two services such as Customer Service and Teller. Provision one Owner, one assigned Branch Admin, and at least one assigned Operator. Retain the existing operator invitation and activation flow.
+- Open the Operator workspace directly after sign-in. It shows the greeting, assigned counter, **Pengaturan**, and **Keluar**, followed by ticket actions and the queue list for that service. Keep the pilot's single assignment preselected. A selectable counter list, if used later, may show only authorized assignments.
 - From a phone, open the public branch QR and choose Teller. From a separate device, the assigned Operator selects **Panggil berikutnya**. The ticket tracking page and wallboard show the same number and destination. The Operator selects **Selesaikan**, then may call another ticket manually.
 - Verify that the Branch Admin sees the statuses change and the Owner's analytics count the ticket once. After a clean browser session, signed-in staff still see the saved configuration and the same persisted analytics. A customer can reopen the saved tracking link in another browser.
 - Review the hosting estimate, HTTPS, allowed origins, datastore access, migration procedure, and backup/restore evidence on a disposable staging database before opening the pilot.

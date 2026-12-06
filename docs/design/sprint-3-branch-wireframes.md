@@ -48,19 +48,31 @@ Tiket diterbitkan / Tiket selesai
 - Provide numeric labels and an accessible data view for the chart. Keep chart series distinguishable without color. On narrow viewports, stack date inputs and service facts.
 - Use a 44 CSS px minimum primary touch target, visible keyboard focus, and labelled controls. The mobile menu restores focus to its trigger when closed. Long service and Company names wrap.
 
-## Operator loket · ANT-05
+## Operator · Counter workspace · ANT-05
+
+After sign-in, the Operator lands on a single counter workspace. The header provides the greeting, settings, and sign-out. Keep the primary actions above the queue list on both desktop and mobile.
 
 ```text
-Cabang Menteng · Loket Teller 1
-Layanan Teller
+Selamat datang, Rina             [Pengaturan] [Keluar]
+Cabang Menteng
 
-Loket bebas                 Tiket sedang dilayani
-Belum ada tiket aktif       B-014
-2 tiket menunggu            [Selesaikan]
-[Panggil berikutnya]
+Loket     [Loket Teller 1]       Layanan Teller
+
+Tiket aktif
+B-014                            Sedang dilayani
+[Panggil berikutnya]             [Selesaikan]
+
+Daftar antrean
+Nomor     Waktu kedatangan       Status
+B-015     09.12                  Menunggu
+B-016     09.15                  Menunggu
 ```
 
-Keep the name of the assigned counter and service visible. When the queue is empty, display **Belum ada antrean menunggu** and make the call action unavailable. Disable the active action during a request. Use **Memanggil…** or **Menyelesaikan…** and announce confirmed results. After completion, the Operator actively chooses when to call the next ticket.
+- Use the staff member's authenticated display name when available. Use **Selamat datang** when the session has no display name.
+- Preselect the counter for a single assignment, as in the current pilot model. Show **Pilih loket** when an account has more than one authorized assignment. The server must verify the selected counter and its service before allowing any action. If there is no assignment, show **Loket belum ditugaskan** and keep queue actions disabled.
+- Place **Pengaturan** and **Keluar** in the header and keep the workspace free of sidebar navigation. **Pengaturan** opens local workspace options or assignment information in place. Branch and staff permissions remain in Branch Admin settings.
+- Show **Daftar antrean** below the actions, scoped to the selected counter's service. List waiting tickets in dispatch order with ticket number, arrival time, and status. Display the current ticket separately above the list.
+- Enable **Panggil berikutnya** when the counter is idle and an eligible ticket is waiting. Enable **Selesaikan** when the counter has an active ticket. On an empty queue, display **Belum ada antrean menunggu**. Disable both controls during a pending action, and announce results. After completion, the Operator decides when to call again.
 
 ```mermaid
 stateDiagram-v2
