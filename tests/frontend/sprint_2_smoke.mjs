@@ -70,7 +70,23 @@ try {
   await customer.goto(origin + '/ambil?' + scope);
   await customer.getByText('Bank Sprint 2 Browser', { exact: true }).waitFor();
   await customer.getByRole('button', { name: 'Customer Service' }).waitFor();
+  let originalRequest;
+  await customer.route('**/api/tenants/**/branches/**/tickets', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    originalRequest = route.request().postDataJSON();
+    const accepted = await route.fetch();
+    assert.equal(accepted.status(), 201);
+    await route.abort();
+  }, { times: 1 });
   await customer.getByRole('button', { name: 'Teller' }).click();
+  const retry = customer.getByRole('button', { name: 'Coba lagi · Teller' });
+  await retry.waitFor();
+  assert.equal(await customer.getByRole('button', { name: 'Customer Service' }).isDisabled(), true);
+  const retryResponse = customer.waitForResponse((response) => response.url().endsWith('/tickets') && response.request().method() === 'POST');
+  await retry.click();
+  const duplicate = await retryResponse;
+  assert.equal(duplicate.status(), 200);
+  assert.deepEqual(duplicate.request().postDataJSON(), originalRequest);
   await customer.getByText('Nomor antrean berhasil diambil.').waitFor();
   const link = customer.getByRole('link', { name: /Buka status tiket B-/ });
   const href = await link.getAttribute('href');
