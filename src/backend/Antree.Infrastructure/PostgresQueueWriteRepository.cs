@@ -60,7 +60,7 @@ internal sealed class PostgresQueueWriteRepository(QueueDb db, TimeProvider cloc
         if (ticket is null) return new MutationResult(null, false);
         if (ticket.Status == TicketStatus.Completed) return new MutationResult(ToView(ticket), false);
 
-        ticket.Complete(counter.Id);
+        ticket.Complete(counter.Id, clock.GetUtcNow());
         await Db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return new MutationResult(ToView(ticket), true);

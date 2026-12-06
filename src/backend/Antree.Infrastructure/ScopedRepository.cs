@@ -11,5 +11,5 @@ internal abstract class ScopedRepository(QueueDb db)
         Db.Set<TEntity>().Where(entity => entity.TenantId == scope.TenantId && entity.BranchId == scope.BranchId);
 
     protected static TicketView ToView(Ticket ticket) =>
-        new(ticket.Id, ticket.ServiceId, ticket.Number, ticket.Status, ticket.CounterName);
+        new(ticket.Id, ticket.ServiceId, ticket.Number, ticket.Status, ticket.CounterName, ticket.CreatedAt, ticket.CompletedAt);
 }

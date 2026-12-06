@@ -4,7 +4,8 @@ namespace Antree.Application;
 
 public sealed record ServiceView(Guid Id, string Name, string Prefix);
 public sealed record BranchView(string Name, IReadOnlyList<ServiceView> Services);
-public sealed record TicketView(Guid Id, Guid ServiceId, string Number, TicketStatus Status, string? CounterName);
+public sealed record TicketView(Guid Id, Guid ServiceId, string Number, TicketStatus Status, string? CounterName,
+    DateTimeOffset CreatedAt, DateTimeOffset? CompletedAt);
 public sealed record DisplayCall(string Number, string CounterName);
 public sealed record DisplayView(IReadOnlyList<DisplayCall> CurrentCalls);
 public sealed record CounterView(

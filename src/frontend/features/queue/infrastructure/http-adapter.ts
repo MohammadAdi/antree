@@ -1,8 +1,8 @@
-import { QueueAccessError, type QueueClients } from "../application/queue-ports";
-import type { Branch, DisplayCall, Service, Ticket } from "../domain/queue";
+import { QueueAccessError, QueueRegistrationUncertain, type QueueClients } from "../application/queue-ports";
+import type { Branch, BranchIdentity, DisplayCall, Service, Ticket } from "../domain/queue";
 import { watchQueue } from "./signalr-updates";
 
-type ApiConfig = { origin: string; tenantId: string; branchId: string; counterId: string };
+type ApiConfig = { origin: string; tenantId: string; branchId: string; counterId: string; trackingTicketId?: string };
 type ApiCounter = { name: string; service: Service; currentTicket: Ticket | null; waitingCount: number };
 
 class QueueHttpError extends Error {
@@ -11,7 +11,7 @@ class QueueHttpError extends Error {
   }
 }
 
-export function createHttpClients({ origin, tenantId, branchId, counterId }: ApiConfig): QueueClients {
+export function createHttpClients({ origin, tenantId, branchId, counterId, trackingTicketId }: ApiConfig): QueueClients {
   const root = new URL(`/api/tenants/${tenantId}/branches/${branchId}`, origin).href;
   const hub = new URL("/hubs/queue", origin).href;
   const ticketKey = `antree:ticket:${root}`;
@@ -39,6 +39,7 @@ export function createHttpClients({ origin, tenantId, branchId, counterId }: Api
   }
 
   function getTicketId() {
+    if (trackingTicketId) return trackingTicketId;
     try {
       return localStorage.getItem(ticketKey) ?? ticketId;
     } catch {
@@ -72,7 +73,12 @@ export function createHttpClients({ origin, tenantId, branchId, counterId }: Api
 
   return {
     mode: "api",
+    readIdentity: () => read<BranchIdentity>("/identity"),
     customer: {
+      tracking: {
+        readOnly: Boolean(trackingTicketId),
+        href: (ticket) => new URL(`/ambil?${new URLSearchParams({ tenant: tenantId, branch: branchId, ticket })}`, window.location.origin).href,
+      },
       readBranch: () => read<Branch>(""),
       async readTicket() {
         const id = getTicketId();
@@ -81,18 +87,27 @@ export function createHttpClients({ origin, tenantId, branchId, counterId }: Api
           return { ticket: await read<Ticket>(`/tickets/${encodeURIComponent(id)}`) };
         } catch (error) {
           if (!(error instanceof QueueHttpError) || error.status !== 404) throw error;
-          if (getTicketId() === id) saveTicketId(null);
+          if (!trackingTicketId && getTicketId() === id) saveTicketId(null);
           return { ticket: null };
         }
       },
       async register(serviceId) {
+        if (trackingTicketId) throw new QueueAccessError();
         if (registration?.serviceId !== serviceId) {
           registration = { serviceId, requestId: crypto.randomUUID() };
         }
-        const response = await request("/tickets", "POST", registration);
-        const ticket: Ticket = await response.json();
-        registration = undefined;
-        saveTicketId(ticket.id);
+        try {
+          const response = await request("/tickets", "POST", registration);
+          const ticket: Ticket = await response.json();
+          saveTicketId(ticket.id);
+          registration = undefined;
+        } catch (error) {
+          if (!(error instanceof QueueHttpError) || error.status >= 500 || error.status === 408) {
+            throw new QueueRegistrationUncertain();
+          }
+          registration = undefined;
+          throw error;
+        }
       },
       watchTicket: (onChange) => watchQueue(hub, () => {
         const id = getTicketId();

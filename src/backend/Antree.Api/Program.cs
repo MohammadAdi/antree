@@ -5,8 +5,9 @@ using Antree.Infrastructure;
 using Antree.Api.Web;
 using Microsoft.AspNetCore.Authentication;
 
+var provisionOwner = Array.IndexOf(args, "--provision-owner") >= 0;
 var provision = Array.IndexOf(args, "--provision-branch-admin") >= 0;
-var builder = WebApplication.CreateBuilder(provision ? [] : args);
+var builder = WebApplication.CreateBuilder(provision || provisionOwner ? [] : args);
 var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 var connection = builder.Configuration.GetConnectionString("Queue")
     ?? throw new InvalidOperationException("Configure ConnectionStrings:Queue before starting Antree.");
@@ -65,9 +66,9 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
-if (provision)
+if (provision || provisionOwner)
 {
-    Environment.ExitCode = await StaffProvisioning.Run(app.Services);
+    Environment.ExitCode = await StaffProvisioning.Run(app.Services, provisionOwner);
     return;
 }
 app.UseExceptionHandler();

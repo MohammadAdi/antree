@@ -95,6 +95,6 @@ Menunggu / Silakan menuju Loket Teller
 
 ## Interactive preview
 
-Open `/prototype/sprint-2` in the branch preview. The default staff view is the Owner Dashboard. Use the separate [review links](sprint-2-owner-feedback.md#review-links) to inspect the Branch Admin, customer, and wallboard experiences. Prototype analytics use synthetic issued tickets. The preview simulates printer readiness, print requests, and queue calls.
+Open `/prototype/sprint-2` in the branch preview. The default staff view is the Owner Dashboard. Use the separate [review links](sprint-2-owner-feedback.md#review-links) to inspect the Branch Admin, customer, and wallboard experiences. Prototype analytics use synthetic issued tickets. The preview simulates queue calls. Printer controls are deferred from the sprint preview.
 
 The ticket receipt places the tenant and branch above the title, service, and large number. The QR opens a ticket-specific demo status page. Beneath the scan instruction and dashed separator, show the original arrival weekday and date, then the time on its own line. Demo call updates are shared within the same browser profile.

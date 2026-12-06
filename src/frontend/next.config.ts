@@ -18,6 +18,9 @@ const config: NextConfig = {
       source: "/api/staff/admin/:path*",
       destination: `${upstream.origin}/api/staff/admin/:path*`,
     }, {
+      source: "/api/staff/owner/:path*",
+      destination: `${upstream.origin}/api/staff/owner/:path*`,
+    }, {
       source: "/api/staff/operator/:path*",
       destination: `${upstream.origin}/api/staff/operator/:path*`,
     }];

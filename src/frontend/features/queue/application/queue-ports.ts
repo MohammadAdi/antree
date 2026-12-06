@@ -1,4 +1,4 @@
-import type { Branch, DisplayCall, Ticket } from "../domain/queue";
+import type { Branch, BranchIdentity, DisplayCall, Ticket } from "../domain/queue";
 
 export type CustomerSnapshot = {
   ticket: Ticket | null;
@@ -23,6 +23,7 @@ export type DisplaySnapshot = {
 type Watch = (onChange: () => void) => () => void;
 
 export interface CustomerQueue {
+  tracking?: { readOnly: boolean; href: (ticketId: string) => string };
   readBranch(): Promise<Branch>;
   readTicket(): Promise<CustomerSnapshot>;
   register(serviceId: string): Promise<void>;
@@ -40,9 +41,11 @@ export interface OperatorQueue {
 export interface QueueClients {
   mode: "demo" | "api";
   customer: CustomerQueue;
+  readIdentity?: () => Promise<BranchIdentity>;
   operator(credential: string, counterId?: string): OperatorQueue;
   demoCounters?: { read(): Promise<Array<{ id: string; name: string; serviceName: string }>>; watch: Watch };
   display: { read(): Promise<DisplaySnapshot>; watch: Watch };
 }
 
 export class QueueAccessError extends Error {}
+export class QueueRegistrationUncertain extends Error {}

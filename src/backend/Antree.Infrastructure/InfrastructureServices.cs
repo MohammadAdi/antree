@@ -10,6 +10,8 @@ public static class InfrastructureServices
         services.AddScoped<IQueueReadRepository, PostgresQueueReadRepository>();
         services.AddScoped<IQueueWriteRepository, PostgresQueueWriteRepository>();
         services.AddScoped<IStaffRepository, PostgresStaffRepository>();
+        services.AddScoped<ICompanyProfileRepository, PostgresCompanyProfileRepository>();
+        services.AddScoped<IOwnerAnalyticsRepository, PostgresOwnerAnalyticsRepository>();
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IOperatorAccessRepository, PostgresOperatorAccessRepository>();
         return services;

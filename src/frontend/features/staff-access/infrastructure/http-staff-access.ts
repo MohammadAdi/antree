@@ -7,14 +7,14 @@ export function staffRequest(action: string, init?: RequestInit) {
   });
 }
 
-export async function staffMutation(action: string, input?: object) {
+export async function staffMutation(action: string, input?: object, method: "POST" | "PUT" = "POST") {
   const csrf = await staffRequest("antiforgery");
   if (!csrf.ok) throw new StaffAccessError(csrf.status);
   const { requestToken } = await csrf.json() as { requestToken: string };
   const headers = new Headers({ "X-CSRF-TOKEN": requestToken });
   if (input !== undefined) headers.set("Content-Type", "application/json");
   return staffRequest(action, {
-    method: "POST", headers, body: input === undefined ? undefined : JSON.stringify(input),
+    method, headers, body: input === undefined ? undefined : JSON.stringify(input),
   });
 }
 

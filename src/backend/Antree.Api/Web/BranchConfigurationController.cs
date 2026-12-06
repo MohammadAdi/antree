@@ -53,7 +53,7 @@ public sealed class BranchConfigurationController(
     private QueueScope CurrentScope()
     {
         var staff = StaffAuthentication.Scope(User);
-        return new QueueScope(staff.TenantId, staff.BranchId);
+        return new QueueScope(staff.TenantId, staff.BranchId.GetValueOrDefault());
     }
 
     private async Task<bool> HasValidAntiforgeryToken()

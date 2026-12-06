@@ -1,12 +1,12 @@
 namespace Antree.Domain;
 
-public enum StaffRole { BranchAdmin, Operator }
+public enum StaffRole { BranchAdmin, Operator, Owner }
 
 public sealed class StaffAccount
 {
     public Guid Id { get; init; } = Guid.NewGuid();
     public Guid TenantId { get; init; }
-    public Guid BranchId { get; init; }
+    public Guid? BranchId { get; init; }
     public required string NormalizedEmail { get; init; }
     public required string PasswordHash { get; set; }
     public Guid? CounterId { get; set; }
