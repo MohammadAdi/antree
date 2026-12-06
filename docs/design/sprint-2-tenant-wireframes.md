@@ -93,3 +93,5 @@ Menunggu / Silakan menuju Loket Teller
 ## Interactive preview
 
 Open `/prototype/sprint-2` in the branch preview. The screen uses synthetic data in memory and simulates printer readiness, print requests, and queue calls.
+
+The ticket receipt places the tenant and branch above the title, service, and large number. The QR opens a ticket-specific demo status page. Beneath the scan instruction and dashed separator, show the original arrival weekday and date, then the time on its own line. Demo call updates are shared within the same browser profile.
