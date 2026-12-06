@@ -8,7 +8,7 @@ This ordering is proposed. The Product Owner confirms priority and sprint commit
 | ANT-02 | Prototype QR entry, operator call and completion, and queue status with mock adapters. | Stakeholders can review the journey in a GitHub-connected Vercel preview. | ANT-01 and Product Owner prototype authorization |
 | ANT-03 | Implement one-stage service queues and counter dispatch. | CS and Teller issue separate prefixes. Concurrent dispatch assigns each ticket once and publishes the destination. | Approved prototype and service queue rules |
 | ANT-04 | Connect customer, operator, and display screens to the backend. | The Teller flow passed locally in separate browser profiles. The queue integration merged to `main` in [PR #8](https://github.com/MohammadAdi/antree/pull/8). | ANT-03 |
-| ANT-05 | Open the integrated frontend for a hosted pilot. | Authorized staff and customers on separate devices can use the hosted pilot. | ANT-04, ANT-10, and approved operator identity and hosting |
+| ANT-05 | Open the integrated frontend for a hosted pilot. | Authorized staff and customers on separate devices can use the hosted pilot. | ANT-04, ANT-10, Sprint 2 foundation acceptance, and approved operator identity and hosting |
 
 For each item record status, priority, owner, requirement and design links, acceptance examples, dependencies, and estimate if useful. Reconcile remaining MVP capabilities before launch planning.
 
@@ -31,3 +31,7 @@ See the [Branch Admin sprint plan](../sprints/branch-admin.md) for review decisi
 **Sprint boundaries** Use one existing branch, a one-stage queue, and manual dispatch. Start with create and list for services and counters, plus grant and revoke for operator access. Tenant self-registration, broad configuration edits, workflow authoring, and hosted deployment can be planned separately.
 
 The [sprint plan](../sprints/branch-admin.md) records branch provisioning and operator activation decisions. The hosted pilot stays in ANT-05 until identity, hosting, and any costs are approved.
+
+## Sprint 2 · Company, branch, and ticket experience
+
+The [groomed Sprint 2 backlog](../sprints/sprint-2-tenant-foundation.md#ordered-backlog) tracks ANT-11 through ANT-18 with priorities, accountable roles, dependencies, and acceptance criteria. Review the [design and prototype evidence](../sprints/sprint-2-tenant-foundation.md#design-review) before approving production implementation.
