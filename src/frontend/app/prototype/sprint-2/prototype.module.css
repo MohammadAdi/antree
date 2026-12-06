@@ -138,3 +138,36 @@
   .receipt[data-thermal-receipt] .receiptNumber { font-size: 2.4rem; }
   .receipt[data-thermal-receipt] a svg { width: 31mm; height: 31mm; }
 }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 20px;
+  padding: clamp(21px, 5vw, 38px);
+  border-radius: 17px;
+  background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 75%, #152822));
+  color: white;
+}
+.hero h1 { margin-block: 8px; }
+.hero p { max-width: 52ch; }
+.hero .secondary { color: #152822; }
+.statistics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-block: 16px; }
+.statistic { display: grid; gap: 6px; padding: 16px; background: white; border: 1px solid #dae4dd; border-radius: 12px; }
+.statistic svg { color: var(--accent); }
+.statistic span { color: #54665e; font-size: .85rem; }
+.statistic strong { font-size: 1.6rem; line-height: 1.1; }
+.back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; font-weight: 650; color: var(--accent); }
+.panel form h2, .main form h2 { margin-bottom: 14px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.branches small svg { display: inline; vertical-align: middle; }
+.branches li:first-child { border-top: 0; }
+@media (max-width: 940px) {
+  .statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { grid-template-columns: 1fr; justify-items: start; }
+}
+@media (max-width: 480px) {
+  .fields { grid-template-columns: 1fr; }
+  .heading { flex-wrap: wrap; }
+  .statistic { padding: 11px; }
+}

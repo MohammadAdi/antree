@@ -40,22 +40,22 @@ If ticket issuance times out, offer retry against the original service and reque
 ```text
 Owner desktop
 [‹ Ciutkan]         Dashboard · Bank Contoh
-Dashboard           Cabang                  [+ Tambah cabang]
-Profil Tenant       Menteng · Jakarta Pusat
+Dashboard           Manajemen Cabang
+Profil Company       Menteng · Jakarta Pusat
 Cabang              Kemang  · Jakarta Selatan
 ```
 
 ```text
 Owner settings                        Branch Admin
-Profil Tenant                         Profil Cabang · Menteng
+Profil Company                         Profil Cabang · Menteng
 Nama perusahaan [Bank Contoh]         Nama cabang [Menteng]
 Logo            [Choose logo]         Lokasi      [Jakarta Pusat]
 Tema            [Preview preset]      [Simpan cabang]
 [Simpan profil]
-Tambah cabang → [Nama] [Lokasi] [Simpan cabang]
+Tambah Cabang → [Nama] [Kota] [Alamat] [Kontak] [Jam operasional]
 ```
 
-The desktop sidebar can collapse to labelled icons. On mobile, **Menu** opens a dismissible drawer and restores focus on close. Branch Admin sees the current branch and its settings. Tenant settings and **Tambah cabang** are visible to the Owner.
+The desktop sidebar can collapse to labelled icons. On mobile, **Menu** opens a dismissible drawer and restores focus on close. Branch Admin sees the current branch and its settings. Company settings and **Tambah Cabang** are visible to the Owner.
 
 Owner lists show **Belum ada cabang** when empty. The branch form keeps the company context visible. Both forms show saving, saved, inline validation, and access-denied states.
 
@@ -92,6 +92,6 @@ Menunggu / Silakan menuju Loket Teller
 
 ## Interactive preview
 
-Open `/prototype/sprint-2` in the branch preview. The screen uses synthetic data in memory and simulates printer readiness, print requests, and queue calls.
+Open `/prototype/sprint-2` in the branch preview. The Sprint 2 Vercel preview also opens the same Owner Dashboard at its root URL. The screen uses synthetic data in memory and simulates printer readiness, print requests, and queue calls.
 
 The ticket receipt places the tenant and branch above the title, service, and large number. The QR opens a ticket-specific demo status page. Beneath the scan instruction and dashed separator, show the original arrival weekday and date, then the time on its own line. Demo call updates are shared within the same browser profile.
