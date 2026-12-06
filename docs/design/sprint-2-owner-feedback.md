@@ -30,3 +30,11 @@ The review baseline rendered public-view shortcuts and live queue counts in the 
 - Branch Admin: `/prototype/sprint-2?view=branch-admin`.
 - Public registration: `/prototype/sprint-2?view=ambil&branch=menteng`.
 - Public wallboard: `/prototype/sprint-2?view=layar&branch=menteng`.
+
+## Analytics prototype revision
+
+The review now demonstrates issued tickets, completed tickets, average wait, and P90 using simulated activity. The default seven-day view compares a higher-volume branch with shorter waits and a lower-volume branch with longer waits. Every day in the selected period is shown, including dates with zero tickets. A branch filter scopes the cards, daily trend, and branch comparison together.
+
+Issued and completed tickets are grouped by their respective UTC timestamps converted to WIB for this prototype. Wait time is measured from issue to call and is grouped by the call date. The P90 uses the nearest-rank method. Tickets without a call time are excluded from the wait sample. Tickets issued through the demo appear in the same browser profile. Completion figures come from sample data because this prototype has no completion action.
+
+Production reporting depends on completion timestamps, a per-branch time zone policy, and server-side tenant scoping. No-show, cancellations, service duration, and staffed counter utilisation are separate product decisions.
