@@ -238,3 +238,19 @@
 .toast button { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 @media print { .toast { display: none !important; } }
+
+.analyticsScope { margin: 2px 0 12px; color: #40544a; font-weight: 650; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.metrics .visitTotal { min-width: 0; overflow-wrap: anywhere; }
+.metrics .visitTotal strong { font-size: clamp(1.2rem, 3.6vw, 1.8rem); }
+.analyticsFootnote { margin: 10px 0 16px; color: #40544a; font-size: .88rem; }
+.trendList li { grid-template-columns: 55px minmax(0, 1fr); }
+.trendSeries { display: grid; gap: 4px; }
+.trendMeasure { display: grid; grid-template-columns: 50px minmax(0, 1fr) 5ch; align-items: center; gap: 5px; font-size: .85rem; }
+.trendMeasure strong { text-align: right; }
+.trendTrack > span[data-series="Selesai"] { background: #456f87; }
+.visitBranches li { display: grid; gap: 6px; padding-bottom: 10px; }
+.visitBranches li > div { display: flex; justify-content: space-between; gap: 8px; }
+.visitBranches li strong { white-space: nowrap; }
+.visitBranches small { color: #40544a; }
+@media (max-width: 950px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

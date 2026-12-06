@@ -9,6 +9,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import styles from "./prototype.module.css";
 import { arrivalDate, arrivalTime, callKey } from "./ticket-preview";
+import { addDays, dateKey, demoVisits, summarizeVisits } from "./analytics";
 
 const themes = { Hijau: "#12624f", Biru: "#2454a1", Netral: "#484357" };
 const services = [{ name: "CS", prefix: "A", counter: "Loket CS" }, { name: "Teller", prefix: "B", counter: "Loket Teller" }];
@@ -39,9 +40,9 @@ type Ticket = {
   branch: string;
   trackingUrl: string;
   called: boolean;
+  calledAt?: string;
 };
 type DemoData = { company: Company; branches: Branch[]; tickets: Record<string, Ticket> };
-type Visit = { id: string; branchId: string; day: string };
 
 const initialData: DemoData = {
   company: { name: "Bank Contoh", type: "", address: "", phone: "", email: "", website: "", logo: "", theme: "Hijau" },
@@ -49,20 +50,13 @@ const initialData: DemoData = {
   tickets: {},
 };
 const demoKey = "antree:sprint-2:prototype:v2";
-const visitDay = new Intl.DateTimeFormat("en-CA", {
-  year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Jakarta",
-});
 const dayLabel = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
+const periodLabel = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "UTC" });
+const numberLabel = new Intl.NumberFormat("id-ID");
+const waitLabel = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
 
-function dateKey(date: Date) {
-  const parts = visitDay.formatToParts(date);
-  return ["year", "month", "day"].map((type) => parts.find((part) => part.type === type)?.value).join("-");
-}
-
-function addDays(day: string, offset: number) {
-  const date = new Date(`${day}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + offset);
-  return date.toISOString().slice(0, 10);
+function formatWait(minutes: number | null) {
+  return minutes === null ? "—" : `${waitLabel.format(minutes)} mnt`;
 }
 
 function readDemo(fallback: DemoData) {
@@ -154,29 +148,27 @@ function OwnerAnalytics({ data }: { data: DemoData }) {
   const [from, setFrom] = useState(() => addDays(today, -6));
   const [to, setTo] = useState(today);
   const [branchFilter, setBranchFilter] = useState("");
-  const fixtures = initialBranches.flatMap((branch, branchIndex) =>
-    Array.from({ length: 7 }, (_, index) => {
-      const day = addDays(today, index - 6);
-      const count = (index * 3 + branchIndex * 2) % 5;
-      return Array.from({ length: count }, (_, item) => ({ id: `sample-${branch.id}-${day}-${item}`, branchId: branch.id, day }));
-    }).flat(),
-  );
-  const issued = Object.entries(data.tickets).map(([branchId, ticket]) => ({
-    id: ticket.id, branchId, day: dateKey(new Date(ticket.time)),
-  }));
-  const inRange = Boolean(from && to && from <= to);
-  const visits = [...new Map<string, Visit>([...fixtures, ...issued].map((item) => [item.id, item])).values()]
-    .filter((item) => inRange && item.day >= from && item.day <= to && (!branchFilter || item.branchId === branchFilter));
-  const dates = [...new Set(visits.map((item) => item.day))].sort();
-  const daily = dates.map((day) => ({ day, count: visits.filter((item) => item.day === day).length }));
-  const visibleBranches = data.branches.filter((branch) => !branchFilter || branch.id === branchFilter);
-  const busiest = Math.max(1, ...daily.map((item) => item.count));
+  const [fixtures] = useState(() => demoVisits(today));
+  const selectedBranch = data.branches.find((branch) => branch.id === branchFilter);
+  const tickets = [...fixtures, ...Object.entries(data.tickets).map(([branchId, ticket]) => ({ ...ticket, branchId }))];
+  const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+  const validPeriod = days >= 1 && days <= 31;
+  const summary = summarizeVisits(tickets.filter((item) => !branchFilter || item.branchId === branchFilter), from, to);
+  const daily = Array.from({ length: validPeriod ? days : 0 }, (_, index) => {
+    const day = addDays(from, index);
+    return { day, issued: summary.issuedByDay.get(day) ?? 0, completed: summary.completedByDay.get(day) ?? 0 };
+  });
+  const branches = (selectedBranch ? [selectedBranch] : data.branches).map((branch) => ({
+    ...branch, metrics: summarizeVisits(tickets.filter((ticket) => ticket.branchId === branch.id), from, to),
+  })).sort((a, b) => b.metrics.issued - a.metrics.issued);
+  const dailyScale = Math.max(1, ...daily.map(({ issued, completed }) => Math.max(issued, completed)));
+  const branchScale = Math.max(1, ...branches.map(({ metrics }) => metrics.issued));
 
   return (
     <section className={styles.analytics} aria-labelledby="visits-title">
       <div className={styles.heading}>
-        <div><h2 id="visits-title">Analitik kunjungan</h2><p className={styles.muted}>Satu tiket simulasi yang diterbitkan dihitung sebagai satu kunjungan.</p></div>
-        <span className={styles.badge}>Simulasi</span>
+        <div><h2 id="visits-title">Analitik kunjungan</h2><p className={styles.muted}>Satu tiket diterbitkan dihitung sekali.</p></div>
+        <span className={styles.badge}>Data simulasi</span>
       </div>
       <div className={styles.filterRow} aria-label="Filter kunjungan">
         <label>Cabang<select aria-label="Filter cabang" value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}>
@@ -186,27 +178,46 @@ function OwnerAnalytics({ data }: { data: DemoData }) {
         <label>Dari tanggal<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
         <label>Sampai tanggal<input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label>
       </div>
-      {!inRange ? <p className={styles.formError} role="alert">Pilih periode tanggal yang valid.</p> : (
+      {!validPeriod ? <p className={styles.formError} role="alert">Pilih periode yang valid hingga 31 hari.</p> : (
         <>
-          <div className={styles.visitTotal} role="status"><span>Tiket diterbitkan</span><strong>{visits.length}</strong></div>
-          {visits.length === 0 ? <p className={styles.empty}>Belum ada kunjungan pada periode ini.</p> : (
-            <div className={styles.analyticsGrid}>
-              <section><h3>Tren harian</h3>
-                <ul className={styles.trendList}>{daily.map(({ day, count }) => (
-                  <li key={day}>
-                    <time dateTime={day}>{dayLabel.format(new Date(`${day}T12:00:00Z`))}</time>
-                    <span className={styles.trendTrack} aria-hidden="true"><span style={{ width: `${count / busiest * 100}%` }} /></span>
-                    <strong>{count}</strong>
-                  </li>
-                ))}</ul>
-              </section>
-              <section><h3>Kunjungan per cabang</h3>
-                <ul className={styles.visitBranches}>{visibleBranches.map((branch) => (
-                  <li key={branch.id}><span>{branch.name}</span><strong>{visits.filter((item) => item.branchId === branch.id).length}</strong></li>
-                ))}</ul>
-              </section>
-            </div>
-          )}
+          <p className={styles.analyticsScope}>
+            {selectedBranch?.name ?? "Semua cabang"} · {periodLabel.formatRange(new Date(from), new Date(to))} · WIB
+          </p>
+          <div className={styles.metrics}>
+            <div className={styles.visitTotal} role="status"><span>Tiket diterbitkan</span><strong>{numberLabel.format(summary.issued)}</strong></div>
+            <div className={styles.visitTotal}><span>Tiket selesai</span><strong>{numberLabel.format(summary.completed)}</strong></div>
+            <div className={styles.visitTotal}><span>Rata-rata tunggu</span><strong>{formatWait(summary.average)}</strong></div>
+            <div className={styles.visitTotal}><span>P90 waktu tunggu</span><strong>{formatWait(summary.p90)}</strong></div>
+          </div>
+          <p className={styles.analyticsFootnote}>Waktu tunggu dihitung dari tiket terbit hingga dipanggil. Sampel periode ini: {numberLabel.format(summary.called)} tiket dipanggil.</p>
+          {summary.issued === 0 && summary.completed === 0 && <p className={styles.empty}>Belum ada kunjungan pada periode ini.</p>}
+          <div className={styles.analyticsGrid}>
+            <section><h3>Tren harian</h3>
+              <ul className={styles.trendList}>{daily.map(({ day, issued, completed }) => (
+                <li key={day}>
+                  <time dateTime={day}>{dayLabel.format(new Date(day))}</time>
+                  <div className={styles.trendSeries}>
+                    {[{ label: "Terbit", value: issued }, { label: "Selesai", value: completed }].map(({ label, value }) => (
+                      <div className={styles.trendMeasure} key={label}>
+                        <span>{label}</span>
+                        <span className={styles.trendTrack} aria-hidden="true"><span data-series={label} style={{ width: `${value / dailyScale * 100}%` }} /></span>
+                        <strong>{numberLabel.format(value)}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </li>
+              ))}</ul>
+            </section>
+            <section><h3>Tiket per cabang</h3>
+              <ul className={styles.visitBranches}>{branches.map(({ id, name, metrics }) => (
+                <li key={id}>
+                  <div><span>{name}</span><strong>{numberLabel.format(metrics.issued)} tiket</strong></div>
+                  <span className={styles.trendTrack} aria-hidden="true"><span style={{ width: `${metrics.issued / branchScale * 100}%` }} /></span>
+                  <small>P90 tunggu {formatWait(metrics.p90)} · {numberLabel.format(metrics.called)} tiket dipanggil</small>
+                </li>
+              ))}</ul>
+            </section>
+          </div>
         </>
       )}
     </section>
@@ -421,7 +432,7 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
     if (!activeTicket) return;
     void run("call", () => {
       updateData((current) => ({ ...current, tickets: {
-        ...current.tickets, [branch.id]: { ...activeTicket, called: true },
+        ...current.tickets, [branch.id]: { ...activeTicket, called: true, calledAt: new Date().toISOString() },
       } }));
       try { window.localStorage.setItem(callKey(activeTicket.id), "called"); } catch { /* The wallboard still shows the call. */ }
     }, "Nomor antrean berhasil dipanggil.", "Panggilan belum berhasil. Coba lagi.");
