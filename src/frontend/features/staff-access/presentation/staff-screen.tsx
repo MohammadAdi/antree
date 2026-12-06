@@ -111,14 +111,14 @@ export function StaffScreen({
   return (
     <div className="public-shell staff-shell">
       <header className="public-header">
-        <Link href="/" className="brand" aria-label="Antree, dasbor antrean">
+        <Link href="/" className="brand" aria-label="Antree, dashboard antrean">
           <span className="brand-icon"><Ticket size={21} /></span>antree<span className="brand-dot">.</span>
         </Link>
         {session
           ? <button className="button button-white" disabled={action !== null} onClick={() => void signOut()}>
               {action === "sign-out" ? "Sedang keluar…" : "Keluar"}
             </button>
-          : <Link className="back-link" href="/"><ArrowLeft size={16} /> Dasbor</Link>}
+          : <Link className="back-link" href="/"><ArrowLeft size={16} /> Dashboard</Link>}
       </header>
       <main className="public-content">
         {content && error && <p className="alert" role="alert">{error}</p>}

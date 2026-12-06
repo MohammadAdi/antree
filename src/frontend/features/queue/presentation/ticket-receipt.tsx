@@ -17,7 +17,7 @@ export function TicketReceipt({ ticket, serviceName, identity, href }: {
   return <div className={styles.receipt}>
     <header><p className={styles.receiptTenant}>{identity.companyName}</p><p>{identity.branchName}</p></header>
     <hr />
-    <p>Tiket Antrean Anda</p>
+    <h1 id="customer-title">Tiket Antrean Anda</h1>
     {serviceName && <p>{serviceName}</p>}
     <strong className={styles.receiptNumber}>{ticket.number}</strong>
     <a href={href} aria-label={`Buka status tiket ${ticket.number}`}>

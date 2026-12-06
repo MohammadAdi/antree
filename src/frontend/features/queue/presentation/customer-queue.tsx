@@ -18,6 +18,7 @@ export function CustomerQueue({ client, identity }: { client: CustomerQueueClien
   const serviceId = services.length === 1 ? services[0].id : services.find((service) => service.id === selection)?.id;
   const selected = services.find((service) => service.id === (ticket?.serviceId ?? serviceId));
   const tracking = client.tracking;
+  const showReceipt = ticket && identity && tracking && !tracking.readOnly;
   const hasTicket = ticket && ticket.status !== "completed";
   const statusMessage = ticket?.status === "called" ? `Silakan menuju ${ticket.counterName}.`
     : ticket?.status === "completed" ? "Terima kasih. Layanan Anda sudah selesai."
@@ -26,17 +27,19 @@ export function CustomerQueue({ client, identity }: { client: CustomerQueueClien
 
   return (
     <section className="panel customer-card" aria-labelledby="customer-title">
-      <span className="panel-icon"><TicketIcon size={23} /></span>
-      <h1 id="customer-title">{tracking?.readOnly ? "Status antrean" : ticket ? "Tiket antrean Anda" : "Ambil nomor antrean"}</h1>
-      {branch.value && <p>{branch.value.name}{selected && ` · ${selected.name}`}</p>}
+      {!showReceipt && <>
+        <span className="panel-icon"><TicketIcon size={23} /></span>
+        <h1 id="customer-title">{tracking?.readOnly ? "Status antrean" : ticket ? "Tiket antrean Anda" : "Ambil nomor antrean"}</h1>
+        {branch.value && <p>{branch.value.name}{selected && ` · ${selected.name}`}</p>}
+      </>}
       {(branch.error || error || message) && <p className="alert" role="alert">{message || "Data antrean belum bisa dimuat."}</p>}
       {!branch.error && !error && (!branch.value || !value) && <p className="loading" role="status">Memuat antrean…</p>}
       {issued && ticket && <p className="queue-notice" role="status">Nomor antrean berhasil diambil.</p>}
       {tracking?.readOnly && value && !ticket && <p className="alert" role="alert">Tiket antrean tidak ditemukan.</p>}
-      {ticket && identity && tracking && !tracking.readOnly && <TicketReceipt ticket={ticket} serviceName={selected?.name} identity={identity} href={tracking.href(ticket.id)} />}
+      {showReceipt && <TicketReceipt ticket={ticket} serviceName={selected?.name} identity={identity} href={tracking.href(ticket.id)} />}
       {ticket && <div className="customer-ticket" aria-live="polite">
         <span className={`pill ${ticket.status}`}>{statusLabels[ticket.status]}</span>
-        {(!identity || !tracking || tracking.readOnly) && <strong>{ticket.number}</strong>}
+        {!showReceipt && <strong>{ticket.number}</strong>}
         <p>{statusMessage}</p>
       </div>}
       {!hasTicket && branch.value && value && tracking && !tracking.readOnly && (
