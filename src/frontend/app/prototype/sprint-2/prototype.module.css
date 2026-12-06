@@ -196,7 +196,17 @@
 @media (max-width: 680px) {
   .layout, .layout.collapsed { display: block; }
   .sidebar { display: none; }
-  .mobileHeader { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .top > .mobileHeader {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-inline-start: 0;
+  }
+  .mobileHeader .brand > div { min-width: 0; }
+  .mobileHeader .brand small { overflow-wrap: anywhere; }
+  .mobileHeader .brand strong { display: block; line-height: 1.25; }
   .mobileMenu { display: inline-flex; flex-shrink: 0; }
   .main { padding: 16px 16px 36px; }
   .top { flex-wrap: wrap; margin-bottom: 16px; }
