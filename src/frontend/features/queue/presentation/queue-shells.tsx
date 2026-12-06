@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 export function Brand({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className={light ? "brand brand-light" : "brand"} aria-label="Antree, dasbor operator">
+    <Link href="/" className={light ? "brand brand-light" : "brand"} aria-label="Antree, dashboard operator">
       <span className="brand-icon"><TicketIcon size={21} strokeWidth={2.5} /></span>
       antree<span className="brand-dot">.</span>
     </Link>
@@ -14,7 +14,7 @@ export function Brand({ light = false }: { light?: boolean }) {
 
 function Sidebar({ demo }: { demo: boolean }) {
   const links = [
-    { href: "/", label: "Dasbor antrean", icon: LayoutDashboard },
+    { href: "/", label: "Dashboard antrean", icon: LayoutDashboard },
     { href: "/ambil", label: "Ambil antrean", icon: TicketIcon },
     { href: "/layar", label: "Layar antrean", icon: Monitor },
     { href: "/admin", label: "Admin Cabang", icon: Building2 },
@@ -46,7 +46,7 @@ export function OperatorShell({ demo, children }: { demo: boolean; children: Rea
         <header className="topbar"><span>Operasional <b>/</b> Antrean</span><span className="environment"><i /> {demo ? "Mode demo" : "Uji API lokal"}</span></header>
         <main className="content">
           <div className="page-heading">
-            <div><h1>Dasbor antrean</h1><p>Kelola antrean dan panggilan di satu tempat.</p></div>
+            <div><h1>Dashboard antrean</h1><p>Kelola antrean dan panggilan di satu tempat.</p></div>
             <Link className="button button-white" href="/layar"><Monitor size={18} /> Layar antrean</Link>
           </div>
           {children}
