@@ -1,6 +1,6 @@
 # Sprint 3 · Branch dashboard, operator, and wallboard wireframes
 
-**Status** Proposed for Product Owner review. Numeric examples are synthetic. [Groomed stories](../sprints/sprint-3-branch-pilot.md) · [UI and UX standards](ui-ux-standards.md)
+**Status** Proposed for Product Owner review. The operator prototype is interactive and uses synthetic data. [Groomed stories](../sprints/sprint-3-branch-pilot.md) · [UI and UX standards](ui-ux-standards.md)
 
 ## Admin Cabang · Dashboard · ANT-19 and ANT-20
 
@@ -49,6 +49,8 @@ Tiket diterbitkan / Tiket selesai
 - Use a 44 CSS px minimum primary touch target, visible keyboard focus, and labelled controls. The mobile menu restores focus to its trigger when closed. Long service and Company names wrap.
 
 ## Operator · Counter workspace · ANT-05
+
+Open `/prototype/sprint-3` in the branch preview to review the operator workspace with simulated assignments, calls, and completions.
 
 After sign-in, the Operator lands on a single counter workspace. The header provides the greeting and settings. The placement of **Keluar** is deferred. Keep the primary actions above the queue list on both desktop and mobile.
 

@@ -75,7 +75,7 @@ flowchart LR
 
 | Decision | Owner | Needed before |
 | --- | --- | --- |
-| Confirm Sprint 3 scope and Dashboard wireframes | Product Owner | Interactive prototype |
+| Confirm Sprint 3 scope and Dashboard wireframes | Product Owner | Dashboard prototype and implementation |
 | Select the Company, branch, pilot staff, and trial window | Product Owner | Hosted pilot setup |
 | Approve hosting topology, monthly cost, and the staff access setup | Product Owner and DevOps | Provisioning |
 | Approve the tested sprint release | Product Owner | Production release |
