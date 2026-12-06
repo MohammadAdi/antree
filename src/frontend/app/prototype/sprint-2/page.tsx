@@ -392,6 +392,16 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
   const [printerReady, setPrinterReady] = useState(false);
   const { pending, feedback, run, dismiss } = usePrototypeRequest();
   const drawer = useRef<HTMLDialogElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 680px)");
+    const closeOnDesktop = () => {
+      if (!mobile.matches) drawer.current?.close();
+    };
+    mobile.addEventListener("change", closeOnDesktop);
+    return () => mobile.removeEventListener("change", closeOnDesktop);
+  }, []);
   const { company, branches, tickets } = data;
   const isOwner = entry === "owner";
   const isStaff = entry === "branch-admin";
@@ -476,15 +486,19 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
         <main className={styles.main}>
           <header className={styles.top}>
             {isPublic ? brand : <div className={styles.mobileHeader}>
-              <button className={styles.mobileMenu} type="button" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>
+              {brand}
+              <button className={styles.mobileMenu} type="button" aria-haspopup="dialog" aria-controls="sprint2-mobile-menu"
+                aria-expanded={menuOpen} onClick={() => {
+                  drawer.current?.showModal();
+                  setMenuOpen(true);
+                }}>
                 <Menu size={20} aria-hidden="true" /> Menu
               </button>
-              {brand}
             </div>}
             {isPublic && isStaff && <button type="button" className={styles.secondary} onClick={() => navigate("operations")}>Operasional Cabang</button>}
             {!isPublic && view !== "dashboard" && <span className={styles.badge}>Prototipe Sprint 2</span>}
           </header>
-          {!isPublic && <dialog ref={drawer} className={styles.drawer} aria-label="Menu seluler">
+          {!isPublic && <dialog ref={drawer} id="sprint2-mobile-menu" className={styles.drawer} aria-label="Menu seluler" onClose={() => setMenuOpen(false)}>
             <div>{brand}<button type="button" aria-label="Tutup menu" onClick={() => drawer.current?.close()}><X size={22} /></button></div>
             <nav aria-label="Navigasi seluler">{links}</nav>
           </dialog>}
