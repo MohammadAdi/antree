@@ -38,3 +38,5 @@ The review now demonstrates issued tickets, completed tickets, average wait, and
 Issued and completed tickets are grouped by their respective UTC timestamps converted to WIB for this prototype. Wait time is measured from issue to call and is grouped by the call date. The P90 uses the nearest-rank method. Tickets without a call time are excluded from the wait sample. Tickets issued through the demo appear in the same browser profile. Completion figures come from sample data because this prototype has no completion action.
 
 Production reporting depends on completion timestamps, a per-branch time zone policy, and server-side tenant scoping. No-show, cancellations, service duration, and staffed counter utilisation are separate product decisions.
+
+The mobile analytics layout provides quick ranges for **Hari ini** and **7 hari terakhir**, with custom dates available underneath. The active branch and range stay above the primary KPI. Daily comparisons share one scale and include numeric labels and a legend. A single selected branch shows its summary without a ranking bar.

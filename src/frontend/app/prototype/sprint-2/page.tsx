@@ -149,6 +149,7 @@ function OwnerAnalytics({ data }: { data: DemoData }) {
   const [to, setTo] = useState(today);
   const [branchFilter, setBranchFilter] = useState("");
   const [fixtures] = useState(() => demoVisits(today));
+  const presets = [{ label: "Hari ini", days: 1 }, { label: "7 hari terakhir", days: 7 }] as const;
   const selectedBranch = data.branches.find((branch) => branch.id === branchFilter);
   const tickets = [...fixtures, ...Object.entries(data.tickets).map(([branchId, ticket]) => ({ ...ticket, branchId }))];
   const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
@@ -170,6 +171,15 @@ function OwnerAnalytics({ data }: { data: DemoData }) {
         <div><h2 id="visits-title">Analitik kunjungan</h2><p className={styles.muted}>Satu tiket diterbitkan dihitung sekali.</p></div>
         <span className={styles.badge}>Data simulasi</span>
       </div>
+      <div className={styles.periodControls} role="group" aria-label="Pilih periode cepat">
+        {presets.map(({ label, days: length }) => {
+          const start = addDays(today, 1 - length);
+          return <button key={label} type="button" className={styles.periodButton}
+            aria-pressed={from === start && to === today} onClick={() => { setFrom(start); setTo(today); }}>
+            {label}
+          </button>;
+        })}
+      </div>
       <div className={styles.filterRow} aria-label="Filter kunjungan">
         <label>Cabang<select aria-label="Filter cabang" value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}>
           <option value="">Semua cabang</option>
@@ -184,7 +194,7 @@ function OwnerAnalytics({ data }: { data: DemoData }) {
             {selectedBranch?.name ?? "Semua cabang"} · {periodLabel.formatRange(new Date(from), new Date(to))} · WIB
           </p>
           <div className={styles.metrics}>
-            <div className={styles.visitTotal} role="status"><span>Tiket diterbitkan</span><strong>{numberLabel.format(summary.issued)}</strong></div>
+            <div className={`${styles.visitTotal} ${styles.primaryMetric}`} role="status"><span>Tiket diterbitkan</span><strong>{numberLabel.format(summary.issued)}</strong></div>
             <div className={styles.visitTotal}><span>Tiket selesai</span><strong>{numberLabel.format(summary.completed)}</strong></div>
             <div className={styles.visitTotal}><span>Rata-rata tunggu</span><strong>{formatWait(summary.average)}</strong></div>
             <div className={styles.visitTotal}><span>P90 waktu tunggu</span><strong>{formatWait(summary.p90)}</strong></div>
@@ -192,14 +202,19 @@ function OwnerAnalytics({ data }: { data: DemoData }) {
           <p className={styles.analyticsFootnote}>Waktu tunggu dihitung dari tiket terbit hingga dipanggil. Sampel periode ini: {numberLabel.format(summary.called)} tiket dipanggil.</p>
           {summary.issued === 0 && summary.completed === 0 && <p className={styles.empty}>Belum ada kunjungan pada periode ini.</p>}
           <div className={styles.analyticsGrid}>
-            <section><h3>Tren harian</h3>
+            <section className={styles.chartPanel}>
+              <h3>Tren harian</h3>
+              <ul className={styles.legend} aria-label="Legenda tren">
+                <li><span data-series="Terbit" aria-hidden="true" />Terbit</li>
+                <li><span data-series="Selesai" aria-hidden="true" />Selesai</li>
+              </ul>
               <ul className={styles.trendList}>{daily.map(({ day, issued, completed }) => (
                 <li key={day}>
                   <time dateTime={day}>{dayLabel.format(new Date(day))}</time>
                   <div className={styles.trendSeries}>
                     {[{ label: "Terbit", value: issued }, { label: "Selesai", value: completed }].map(({ label, value }) => (
                       <div className={styles.trendMeasure} key={label}>
-                        <span>{label}</span>
+                        <span className="sr-only">{label}</span>
                         <span className={styles.trendTrack} aria-hidden="true"><span data-series={label} style={{ width: `${value / dailyScale * 100}%` }} /></span>
                         <strong>{numberLabel.format(value)}</strong>
                       </div>
@@ -208,11 +223,11 @@ function OwnerAnalytics({ data }: { data: DemoData }) {
                 </li>
               ))}</ul>
             </section>
-            <section><h3>Tiket per cabang</h3>
+            <section className={styles.chartPanel}><h3>{selectedBranch ? "Ringkasan cabang" : "Tiket per cabang"}</h3>
               <ul className={styles.visitBranches}>{branches.map(({ id, name, metrics }) => (
                 <li key={id}>
                   <div><span>{name}</span><strong>{numberLabel.format(metrics.issued)} tiket</strong></div>
-                  <span className={styles.trendTrack} aria-hidden="true"><span style={{ width: `${metrics.issued / branchScale * 100}%` }} /></span>
+                  {!selectedBranch && <span className={styles.trendTrack} aria-hidden="true"><span style={{ width: `${metrics.issued / branchScale * 100}%` }} /></span>}
                   <small>P90 tunggu {formatWait(metrics.p90)} · {numberLabel.format(metrics.called)} tiket dipanggil</small>
                 </li>
               ))}</ul>
@@ -467,7 +482,7 @@ function Prototype({ entry, publicBranchId }: { entry: Entry; publicBranchId?: s
               {brand}
             </div>}
             {isPublic && isStaff && <button type="button" className={styles.secondary} onClick={() => navigate("operations")}>Operasional Cabang</button>}
-            {!isPublic && <span className={styles.badge}>Prototipe Sprint 2</span>}
+            {!isPublic && view !== "dashboard" && <span className={styles.badge}>Prototipe Sprint 2</span>}
           </header>
           {!isPublic && <dialog ref={drawer} className={styles.drawer} aria-label="Menu seluler">
             <div>{brand}<button type="button" aria-label="Tutup menu" onClick={() => drawer.current?.close()}><X size={22} /></button></div>
