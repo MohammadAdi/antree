@@ -81,11 +81,9 @@
 .main label { display: grid; gap: 6px; font-weight: 650; margin-bottom: 14px; }
 .main input, .main select { min-height: 44px; padding: 8px 10px; width: 100%; border: 1px solid #aabab1; border-radius: 8px; }
 .journey { max-width: 620px; margin: 0 auto; }
-.ticket, .wallboard { text-align: center; }
-.ticket h1 { margin-bottom: 10px; }
-.ticket > strong, .wallboard > strong { display: block; line-height: 1.05; font-size: clamp(3.25rem, 12vw, 7rem); }
-.ticket p, .wallboard p { margin-block: 8px; }
-.ticket button { margin-top: 10px; }
+.wallboard { text-align: center; }
+.wallboard > strong { display: block; line-height: 1.05; font-size: clamp(3.25rem, 12vw, 7rem); }
+.wallboard p { margin-block: 8px; }
 .wallboard { color: #fff; background: var(--accent); margin: 18px 0; }
 .wallboard h2 { font-size: clamp(1.2rem, 4vw, 2rem); margin-top: 8px; }
 .printer { display: flex; align-items: center; gap: 8px; margin-block: 18px 10px; color: #3d5147; }
@@ -111,4 +109,32 @@
   .mobileMenu { display: inline-flex; }
   .main { padding-top: 18px; }
   .shortcuts { grid-template-columns: 1fr; }
+}
+
+.receipt {
+  max-width: 320px;
+  margin-inline: auto;
+  padding: 26px clamp(14px, 5vw, 26px);
+  border: 1px solid #d9e0da;
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+  color: #152822;
+  overflow-wrap: anywhere;
+}
+.receiptTenant { font-size: 1.3rem; font-weight: 800; }
+.receipt hr { margin-block: 15px; border: 0; border-top: 1px dashed #68766d; }
+.receipt h1 { font-size: 1.32rem; letter-spacing: normal; margin-bottom: 4px; }
+.receiptNumber { display: block; margin-block: 6px; font-size: clamp(3.2rem, 14vw, 4.5rem); line-height: 1.05; }
+.receipt a { display: inline-block; line-height: 0; margin-block: 4px; }
+.receiptArrival { font-weight: 700; }
+.receipt time span { display: block; }
+.ticketStatus { display: grid; justify-items: center; gap: 8px; margin-top: 14px; }
+
+@media print {
+  .app:has([data-thermal-receipt]) :is(.top, .muted, .printer, .ticketStatus, .journey > button) { display: none; }
+  .app:has([data-thermal-receipt]), .app:has([data-thermal-receipt]) .main { min-height: 0; background: white; padding: 0; }
+  .receipt[data-thermal-receipt] { width: 48mm; padding: 2mm; border: 0; border-radius: 0; color: #000; }
+  .receipt[data-thermal-receipt] .receiptNumber { font-size: 2.4rem; }
+  .receipt[data-thermal-receipt] a svg { width: 31mm; height: 31mm; }
 }

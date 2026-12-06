@@ -5,7 +5,9 @@ import {
   Building2, Check, ChevronLeft, ChevronRight, Landmark, LayoutDashboard, Menu, Monitor,
   Palette, Plus, Printer, Ticket as TicketIcon, X,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import styles from "./prototype.module.css";
+import { arrivalDate, arrivalTime, callKey } from "./ticket-preview";
 
 const themes = { Hijau: "#12624f", Biru: "#2454a1", Netral: "#484357" };
 const services = [{ name: "CS", prefix: "A", counter: "Loket CS" }, { name: "Teller", prefix: "B", counter: "Loket Teller" }];
@@ -20,10 +22,16 @@ const publicViews = [
   { id: "layar", label: "Layar Antrean", icon: Monitor },
 ] as const;
 type View = typeof staffViews[number]["id"] | typeof publicViews[number]["id"];
-type Ticket = { number: string; service: typeof services[number]; time: Date; called: boolean };
-const arrival = new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "long", timeStyle: "short", timeZone: "Asia/Jakarta",
-});
+type Ticket = {
+  id: string;
+  number: string;
+  service: typeof services[number];
+  time: Date;
+  company: string;
+  branch: string;
+  trackingUrl: string;
+  called: boolean;
+};
 
 export default function SprintTwoPrototype() {
   const [view, setView] = useState<View>("dashboard");
@@ -79,9 +87,15 @@ export default function SprintTwoPrototype() {
 
   function issue(service: typeof services[number]) {
     if (activeTicket) return;
-    setDemoTickets((current) => current[branchId] ? current : {
-      ...current, [branchId]: { number: `${service.prefix}-001`, service, time: new Date(), called: false },
-    });
+    const id = crypto.randomUUID();
+    const time = new Date();
+    const number = `${service.prefix}-001`;
+    const tracking = new URL("/prototype/sprint-2/ticket", window.location.origin);
+    tracking.hash = new URLSearchParams({
+      id, number, company, branch: branch.name, service: service.name, time: time.toISOString(),
+    }).toString();
+    const issued: Ticket = { id, number, service, time, company, branch: branch.name, trackingUrl: tracking.href, called: false };
+    setDemoTickets((current) => current[branchId] ? current : { ...current, [branchId]: issued });
     setNotice("");
   }
 
@@ -155,16 +169,35 @@ export default function SprintTwoPrototype() {
 
           {view === "ambil" && <section className={styles.journey}>
             {meta}
-            {activeTicket ? <div className={`${styles.panel} ${styles.ticket}`}>
-              <h1>Tiket antrean Anda</h1>
-              <p>{company} · {branch.name}</p><p>{activeTicket.service.name}</p>
-              <strong>{activeTicket.number}</strong>
-              <p>Waktu kedatangan · {arrival.format(activeTicket.time)} WIB</p>
-              <p>{activeCall ? `Silakan menuju ${activeTicket.service.counter}` : "Menunggu panggilan"}</p>
-              {printerReady && <button className={styles.primary} type="button" onClick={() => setNotice("Simulasi · Tiket dikirim ke printer")}>
-                <Printer size={18} /> Cetak tiket
-              </button>}
-            </div> : <>
+            {activeTicket ? <>
+              <article className={styles.receipt} data-thermal-receipt aria-labelledby="ticket-title">
+                <header>
+                  <p className={styles.receiptTenant}>{activeTicket.company}</p>
+                  <p>{activeTicket.branch}</p>
+                </header>
+                <hr />
+                <h1 id="ticket-title">Tiket Antrean Anda</h1>
+                <p>{activeTicket.service.name}</p>
+                <strong className={styles.receiptNumber}>{activeTicket.number}</strong>
+                <a href={activeTicket.trackingUrl} target="_blank" rel="noopener noreferrer" aria-label={`Buka status tiket ${activeTicket.number}`}>
+                  <QRCodeSVG value={activeTicket.trackingUrl} size={154} marginSize={4} level="M"
+                    title={`Kode QR tiket ${activeTicket.number}`} />
+                </a>
+                <p>Scan kode QR untuk melihat status antrean Anda.</p>
+                <hr />
+                <p className={styles.receiptArrival}>Waktu kedatangan</p>
+                <time dateTime={activeTicket.time.toISOString()}>
+                  {arrivalDate.format(activeTicket.time)}
+                  <span>{arrivalTime.format(activeTicket.time)} WIB</span>
+                </time>
+              </article>
+              <div className={styles.ticketStatus}>
+                <p>{activeCall ? `Silakan menuju ${activeTicket.service.counter}` : "Menunggu panggilan"}</p>
+                {printerReady && <button className={styles.primary} type="button" onClick={() => setNotice("Simulasi · Tiket dikirim ke printer")}>
+                  <Printer size={18} /> Cetak tiket
+                </button>}
+              </div>
+            </> : <>
               <h1>Ambil Antrean</h1>
               <div className={styles.services}>
                 {services.map((service) => <button key={service.prefix} type="button" onClick={() => issue(service)} className={styles.panel}>
@@ -185,7 +218,10 @@ export default function SprintTwoPrototype() {
               <strong>{activeCall?.number ?? "—"}</strong>
               <h2>{activeCall?.service.counter ?? "Menunggu panggilan"}</h2>
             </div>
-            {activeTicket && !activeCall && <button className={styles.secondary} type="button" onClick={() => setDemoTickets((current) => ({ ...current, [branchId]: { ...activeTicket, called: true } }))}>
+            {activeTicket && !activeCall && <button className={styles.secondary} type="button" onClick={() => {
+              setDemoTickets((current) => ({ ...current, [branchId]: { ...activeTicket, called: true } }));
+              try { localStorage.setItem(callKey(activeTicket.id), "called"); } catch { /* The open demo still shows the call. */ }
+            }}>
               <Check size={18} /> Simulasikan panggilan {activeTicket.number}
             </button>}
           </section>}
