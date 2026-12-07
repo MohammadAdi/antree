@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, LayoutDashboard, Menu, Settings2, X } from "lucide-react";
+import { Building2, LayoutDashboard, Menu, Monitor, Settings2, Ticket, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { addDays, dateKey } from "../../../features/company-profile/presentation/analytics";
@@ -112,6 +112,13 @@ export function AdminPrototype() {
     <Icon size={18} aria-hidden="true" /> {label}
   </button>);
 
+  const publicLinks = [
+    { label: "Ambil Antrean", href: "/prototype/sprint-3/ambil", Icon: Ticket },
+    { label: "Layar Antrean", href: "/prototype/sprint-3/layar", Icon: Monitor },
+  ].map(({ label, href, Icon }) => <Link key={href} href={href}>
+    <Icon size={18} aria-hidden="true" /> {label}
+  </Link>);
+
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = new FormData(event.currentTarget);
@@ -124,7 +131,7 @@ export function AdminPrototype() {
   return <div className={styles.layout}>
     <aside className={styles.sidebar}>
       <div className={styles.brand}><Building2 size={20} aria-hidden="true" /><div><strong>Bank Contoh</strong><span>{branch.name}</span></div></div>
-      <nav aria-label="Menu utama">{links}</nav>
+      <nav aria-label="Menu utama">{links}{publicLinks}</nav>
       <Link href="/prototype/sprint-3">Demo Operator</Link>
     </aside>
 
@@ -141,7 +148,7 @@ export function AdminPrototype() {
         <div className={styles.sectionHeader}><strong>{branch.name}</strong>
           <button className={styles.secondary} type="button" aria-label="Tutup menu" onClick={() => drawer.current?.close()}><X size={20} /></button>
         </div>
-        <nav aria-label="Menu seluler">{links}</nav>
+        <nav aria-label="Menu seluler">{links}{publicLinks}</nav>
         <Link href="/prototype/sprint-3">Demo Operator</Link>
       </dialog>
 

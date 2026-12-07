@@ -2,8 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 
-type Ticket = { number: string; arrival: string };
-type Counter = { name: string; service: string; active: Ticket | null; waiting: Ticket[]; completed: number };
+type Ticket = { number: string; arrival: string; createdAt?: string };
+type Counter = {
+  name: string; service: string; active: Ticket | null; waiting: Ticket[];
+  completed: number; finished?: Ticket[]; nextSequence?: number;
+};
 
 const fixtures: Counter[] = [
   {
@@ -42,17 +45,43 @@ export function useDemoCounters(): Counter[] {
   return JSON.parse(useSyncExternalStore(subscribe, snapshot, () => initial));
 }
 
+const arrivalTime = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+function updateCounters(current: Counter[], target: Counter, updated: Counter) {
+  const value = JSON.stringify(current.map((item) => item === target ? updated : item));
+  try { localStorage.setItem(key, value); }
+  catch { fallback = value; }
+  window.dispatchEvent(new Event(key));
+}
+
+export function issueDemoTicket(service: string) {
+  const current = JSON.parse(snapshot()) as Counter[];
+  const counter = current.find((item) => item.service === service);
+  if (!counter) return null;
+  const isTeller = counter.service === "Teller";
+  const sequence = counter.nextSequence ?? (isTeller ? 17 : 10);
+  const now = new Date();
+  const ticket = {
+    number: `${isTeller ? "B" : "A"}-${String(sequence).padStart(3, "0")}`,
+    arrival: arrivalTime.format(now),
+    createdAt: now.toISOString(),
+  };
+  updateCounters(current, counter, {
+    ...counter, waiting: [...counter.waiting, ticket], nextSequence: sequence + 1,
+  });
+  return ticket;
+}
+
 export function updateDemoCounter(name: string, action: "call" | "complete", expectedNumber: string) {
   const current = JSON.parse(snapshot()) as Counter[];
   const counter = current.find((item) => item.name === name);
   const ticket = action === "complete" ? counter?.active : counter?.waiting[0];
   if (!counter || ticket?.number !== expectedNumber || (action === "call" && counter.active)) return null;
   const updated = action === "complete"
-    ? { ...counter, active: null, completed: counter.completed + 1 }
+    ? { ...counter, active: null, completed: counter.completed + 1, finished: [...(counter.finished ?? []), ticket] }
     : { ...counter, active: ticket, waiting: counter.waiting.slice(1) };
-  const value = JSON.stringify(current.map((item) => item === counter ? updated : item));
-  try { localStorage.setItem(key, value); }
-  catch { fallback = value; }
-  window.dispatchEvent(new Event(key));
+  updateCounters(current, counter, updated);
   return ticket;
 }

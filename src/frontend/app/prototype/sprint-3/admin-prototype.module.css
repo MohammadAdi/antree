@@ -12,7 +12,7 @@
 .brand svg { flex: none; }
 .brand span, .mobileHeader span { display: block; color: var(--muted); overflow-wrap: anywhere; }
 .sidebar nav, .drawer nav { display: grid; gap: 4px; }
-.sidebar nav button, .drawer nav button {
+.sidebar nav :is(button, a), .drawer nav :is(button, a) {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px;
   border-radius: 8px; text-align: left; font-weight: 650;
 }
