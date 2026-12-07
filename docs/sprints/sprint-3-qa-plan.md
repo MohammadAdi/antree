@@ -16,4 +16,8 @@
 | S3-10 · Operator workspace | P0 | Sign in as an assigned operator on phone and desktop. Open Pengaturan and return. Call and complete a ticket. Repeat with an account without a counter assignment. | Operator lands on the workspace with its preselected counter and service. Queue actions appear above ticket rows for that service. Settings are available in the header. A session without an assignment cannot dispatch. | Not run |
 | S3-11 · Physical printer | Deferred | Hardware verification is outside the approved sprint proposal. | Record hardware, operating system, and printer results when the story is scheduled. | Skipped |
 
+## Prototype evidence
+
+The Branch Admin and Operator prototypes passed a local Chromium smoke using synthetic fixtures at 320, 390, 430, and 1280 CSS px. The smoke exercised service and date filters, invalid date recovery, grouped settings, keyboard focus after closing the mobile menu, counter switching, and call and completion updates across tabs in one browser profile. The proposed API and hosted-pilot cases retain their execution status above.
+
 [Backlog and approval gates](sprint-3-branch-pilot.md) · [Wireframes](../design/sprint-3-branch-wireframes.md)

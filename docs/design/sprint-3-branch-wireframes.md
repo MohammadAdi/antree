@@ -1,10 +1,12 @@
 # Sprint 3 · Branch dashboard, operator, and wallboard wireframes
 
-**Status** Proposed for Product Owner review. The operator prototype is interactive and uses synthetic data. [Groomed stories](../sprints/sprint-3-branch-pilot.md) · [UI and UX standards](ui-ux-standards.md)
+**Status** Proposed for Product Owner review. The Branch Admin and operator prototypes are interactive and use synthetic data. [Groomed stories](../sprints/sprint-3-branch-pilot.md) · [UI and UX standards](ui-ux-standards.md)
 
 ## Admin Cabang · Dashboard · ANT-19 and ANT-20
 
-Desktop uses the staff sidebar and a service table. Mobile uses stacked service rows with their own metric labels. The service filter applies to live counts and the trend. The date controls belong inside the trend section.
+Open `/prototype/sprint-3/cabang` in the branch preview. The two main menu items are **Dashboard** and **Pengaturan**. Settings group the branch profile, services, counters, and staff access. The operator and dashboard share simulated queue data when opened in the same browser profile.
+
+Desktop uses the staff sidebar and side-by-side service metrics. Mobile uses stacked service rows with their own metric labels. The service filter applies to live counts and the trend. The date controls belong inside the trend section.
 
 ```text
 Desktop
@@ -12,11 +14,11 @@ Desktop
 │ Bank Contoh    │ Dashboard · Cabang Menteng                            │
 │ Cabang Menteng │ Layanan [Semua layanan ▾]                             │
 │ Dashboard      │ Antrean saat ini                                      │
-│ Profil Cabang  │ [Menunggu 6] [Dipanggil 2] [Selesai hari ini 18]        │
-│ Layanan        │ Layanan           Menunggu   Dipanggil   Selesai hari ini │
-│ Loket          │ Customer Service      4          1                10 │
-│ Operator       │ Teller                2          1                 8 │
-│ QR             │ Tren harian · 7 hari terakhir · WIB                   │
+│ Pengaturan     │ [Menunggu 6] [Dipanggil 2] [Selesai hari ini 18]        │
+│                │ Layanan           Menunggu   Dipanggil   Selesai hari ini │
+│                │ Customer Service      4          1                10 │
+│                │ Teller                2          1                 8 │
+│                │ Tren harian · 7 hari terakhir · WIB                   │
 │                │ [Dari tanggal] [Sampai tanggal]                        │
 │                │ Tiket diterbitkan / Tiket selesai    [Lihat data]      │
 └────────────────┴───────────────────────────────────────────────────────┘

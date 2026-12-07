@@ -2,28 +2,14 @@
 
 import { ArrowRight, Check, Settings2, Ticket as TicketIcon } from "lucide-react";
 import { useRef, useState } from "react";
+import { updateDemoCounter, useDemoCounters } from "./branch-demo";
 import styles from "./operator-prototype.module.css";
 
-type Ticket = { number: string; arrival: string };
-type Counter = { name: string; service: string; active: Ticket | null; waiting: Ticket[] };
 type Action = "call" | "complete";
 
-const initialCounters: Counter[] = [
-  {
-    name: "Teller 1", service: "Teller",
-    active: { number: "B-014", arrival: "09.09" },
-    waiting: [{ number: "B-015", arrival: "09.12" }, { number: "B-016", arrival: "09.15" }],
-  },
-  {
-    name: "CS 1", service: "Customer Service",
-    active: null,
-    waiting: [{ number: "A-008", arrival: "09.10" }, { number: "A-009", arrival: "09.16" }],
-  },
-];
-
 export function OperatorPrototype() {
-  const [counters, setCounters] = useState(initialCounters);
-  const [selected, setSelected] = useState(initialCounters[0].name);
+  const counters = useDemoCounters();
+  const [selected, setSelected] = useState(counters[0].name);
   const [pending, setPending] = useState<Action | null>(null);
   const [notice, setNotice] = useState("");
   const running = useRef(false);
@@ -38,13 +24,10 @@ export function OperatorPrototype() {
     setPending(action);
     setNotice("");
     await new Promise((resolve) => setTimeout(resolve, 300));
-    setCounters((current) => current.map((item) => {
-      if (item.name !== counter.name) return item;
-      return action === "complete"
-        ? { ...item, active: null }
-        : { ...item, active: ticket, waiting: item.waiting.slice(1) };
-    }));
-    setNotice(action === "complete" ? `Tiket ${ticket.number} selesai.` : `Tiket ${ticket.number} dipanggil.`);
+    const updated = updateDemoCounter(counter.name, action, ticket.number);
+    setNotice(updated
+      ? action === "complete" ? `Tiket ${updated.number} selesai.` : `Tiket ${updated.number} dipanggil.`
+      : "Antrean sudah berubah. Periksa status tiket.");
     setPending(null);
     running.current = false;
   }
