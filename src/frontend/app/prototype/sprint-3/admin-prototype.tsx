@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, LayoutDashboard, Menu, Monitor, Settings2, Ticket, X } from "lucide-react";
+import { Building2, LayoutDashboard, Menu, Monitor, PanelLeftClose, PanelLeftOpen, Settings2, Ticket, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { addDays, dateKey } from "../../../features/company-profile/presentation/analytics";
@@ -92,6 +92,7 @@ export function AdminPrototype() {
   const [today, setToday] = useState("");
   const [branch, setBranch] = useState({ name: "Cabang Menteng", address: "Jakarta Pusat", hours: "Senin–Jumat, 08.00–16.00 WIB" });
   const [saved, setSaved] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
@@ -107,16 +108,25 @@ export function AdminPrototype() {
 
   useEffect(() => { setToday(dateKey(new Date())); }, []);
 
-  const links = navigation.map(({ label, Icon }) => <button type="button" key={label} aria-current={view === label ? "page" : undefined}
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 681px)");
+    function closeMobileMenu() {
+      if (desktop.matches && drawer.current?.open) drawer.current.close();
+    }
+    desktop.addEventListener("change", closeMobileMenu);
+    return () => desktop.removeEventListener("change", closeMobileMenu);
+  }, []);
+
+  const links = navigation.map(({ label, Icon }) => <button type="button" key={label} title={label} aria-label={label} aria-current={view === label ? "page" : undefined}
     onClick={() => { setView(label); drawer.current?.close(); }}>
-    <Icon size={18} aria-hidden="true" /> {label}
+    <Icon size={18} aria-hidden="true" /> <span>{label}</span>
   </button>);
 
   const publicLinks = [
     { label: "Ambil Antrean", href: "/prototype/sprint-3/ambil", Icon: Ticket },
     { label: "Layar Antrean", href: "/prototype/sprint-3/layar", Icon: Monitor },
-  ].map(({ label, href, Icon }) => <Link key={href} href={href}>
-    <Icon size={18} aria-hidden="true" /> {label}
+  ].map(({ label, href, Icon }) => <Link key={href} href={href} title={label} aria-label={label}>
+    <Icon size={18} aria-hidden="true" /> <span>{label}</span>
   </Link>);
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -128,11 +138,22 @@ export function AdminPrototype() {
     setSaved(true);
   }
 
-  return <div className={styles.layout}>
+  const collapseLabel = collapsed ? "Buka sidebar" : "Ciutkan sidebar";
+  const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+
+  return <div className={styles.layout} data-collapsed={collapsed}>
     <aside className={styles.sidebar}>
       <div className={styles.brand}><Building2 size={20} aria-hidden="true" /><div><strong>Bank Contoh</strong><span>{branch.name}</span></div></div>
-      <nav aria-label="Menu utama">{links}{publicLinks}</nav>
-      <Link href="/prototype/sprint-3">Demo Operator</Link>
+      <button className={styles.collapse} type="button" aria-controls="branch-desktop-menu"
+        aria-expanded={!collapsed} aria-label={collapseLabel} title={collapseLabel} onClick={() => setCollapsed(!collapsed)}>
+        <CollapseIcon size={18} aria-hidden="true" /> <span>{collapseLabel}</span>
+      </button>
+      <nav id="branch-desktop-menu" aria-label="Menu utama">
+        {links}{publicLinks}
+        <Link href="/prototype/sprint-3" title="Demo Operator" aria-label="Demo Operator">
+          <UserRound size={18} aria-hidden="true" /> <span>Demo Operator</span>
+        </Link>
+      </nav>
     </aside>
 
     <main className={styles.main}>

@@ -8,6 +8,15 @@
   position: sticky; top: 0; height: 100dvh; padding: 24px 15px;
   border-right: 1px solid var(--line); background: white;
 }
+.layout[data-collapsed="true"] { grid-template-columns: 64px minmax(0, 1fr); }
+.layout[data-collapsed="true"] .sidebar { padding-inline: 9px; }
+.layout[data-collapsed="true"] .sidebar :is(.brand, nav button, nav a, .collapse) { justify-content: center; }
+.layout[data-collapsed="true"] .sidebar :is(.brand > div, nav span, .collapse span) { display: none; }
+.sidebar svg { flex: none; }
+.collapse {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 9px;
+  border: 1px solid #c7d8d0; border-radius: 8px; color: var(--deep); font-weight: 650;
+}
 .brand { display: flex; gap: 10px; align-items: center; color: var(--deep); }
 .brand svg { flex: none; }
 .brand span, .mobileHeader span { display: block; color: var(--muted); overflow-wrap: anywhere; }

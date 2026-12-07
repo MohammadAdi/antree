@@ -6,7 +6,7 @@
 
 Open `/prototype/sprint-3/cabang` in the branch preview. The staff menu includes **Dashboard** and **Pengaturan**. Branch Admin can open the public demo through **Ambil Antrean** and **Layar Antrean** in the same menu, including the mobile drawer. Settings group the branch profile, services, counters, and staff access. The dashboard, operator, customer, and wallboard share simulated queue data when opened on the same origin in the same browser profile.
 
-Desktop uses the staff sidebar and side-by-side service metrics. Mobile uses stacked service rows with their own metric labels. The service filter applies to live counts and the trend. The date controls belong inside the trend section.
+Desktop uses a collapsible staff sidebar and side-by-side service metrics. The compact sidebar keeps labelled icons for navigation. Mobile uses stacked service rows with their own metric labels. The service filter applies to live counts and the trend. The date controls belong inside the trend section.
 
 ```text
 Desktop
