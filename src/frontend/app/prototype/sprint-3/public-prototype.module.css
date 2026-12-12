@@ -1,0 +1,23 @@
+.page { width: min(100%, 840px); margin-inline: auto; padding: clamp(20px, 5vw, 48px) 16px; }
+.header { display: flex; align-items: center; gap: 10px; color: var(--deep); margin-bottom: 18px; }
+.header p { color: var(--muted); }
+.badge { margin-inline-start: auto; padding: 4px 8px; border-radius: 8px; background: #e8efec; font-size: .85rem; }
+.panel { padding: clamp(16px, 5vw, 28px); border: 1px solid var(--line); border-radius: 14px; background: white; }
+.panel h1 { font-size: clamp(1.55rem, 5vw, 2.2rem); line-height: 1.2; font-weight: 800; }
+.panel h1 + p, .message { color: var(--muted); margin-top: 7px; }
+.services, .calls { display: grid; gap: 10px; margin-top: 12px; }
+.services button {
+  display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid #a8bbb2; border-radius: 10px; color: var(--deep); background: #f5faf7; font-weight: 750;
+}
+.services button span { flex: 1; text-align: left; }
+.receipt { margin: 12px 0; padding: 16px; border-radius: 10px; text-align: center; color: var(--deep); background: #edf6f1; }
+.receipt strong, .calls strong { display: block; font-weight: 850; line-height: 1.05; font-size: clamp(3rem, 13vw, 5.5rem); }
+.receipt strong { margin-block: 6px; }
+.arrival, .tracking { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #829b90; }
+.tracking { display: grid; justify-items: center; gap: 4px; }
+.tracking a { display: grid; place-items: center; min-height: 44px; color: var(--teal); text-decoration: underline; }
+.callLabel { font-weight: 750; margin-top: 12px; }
+.calls { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.calls li { border-radius: 12px; color: white; background: var(--deep); padding: clamp(14px, 4vw, 24px); }
+.calls p { margin-top: 5px; }
