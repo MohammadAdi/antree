@@ -20,4 +20,6 @@
 
 The Branch Admin and Operator prototypes passed a local Chromium smoke using synthetic fixtures at 320, 390, 430, and 1280 CSS px. The smoke exercised service and date filters, invalid date recovery, grouped settings, keyboard focus after closing the mobile menu, counter switching, and call and completion updates across tabs in one browser profile. A separate browser smoke opened Ambil Antrean and Layar Antrean through the Branch Admin menu on mobile and desktop. It verified issuing a new ticket, reopening its status link, and observing call and completion updates on the shared demo. The proposed API and hosted-pilot cases retain their execution status above.
 
+The desktop spacing follow-up passed local Chromium at 1024, 1280, and 1440 CSS px in both sidebar states. At 1280 CSS px, the compact sidebar leaves a 38 px gutter and frees 154 px for the dashboard. No horizontal scrolling occurred. Keyboard, mobile drawer, filter, and public ticket journey regression checks also passed. This evidence applies to the prototype.
+
 [Backlog and approval gates](sprint-3-branch-pilot.md) · [Wireframes](../design/sprint-3-branch-wireframes.md)
